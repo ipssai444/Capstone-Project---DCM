@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}KYC Verification - Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --secondary: #1e3a8a;
+        --success: #10b981;
+        --danger: #dc2626;
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+    }
+    body { background: var(--bg); font-family: 'Inter', sans-serif; }
+    
+    .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .header-bar h1 {
+        font-size: 28px;
+        color: var(--secondary);
+        margin: 0;
+    }
+    
+    .btn-back {
+        background: var(--primary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .btn-back:hover { background: #0d9488; }
+    
+    .card {
+        background: var(--card);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th {
+        background: #f8fafc;
+        padding: 15px 20px;
+        text-align: left;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 2px solid var(--border);
+    }
+    
+    td {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: middle;
+    }
+    
+    tr:last-child td { border-bottom: none; }
+    
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fef08a; /* Yellow for pending */
+        color: #854d0e;
+        text-transform: uppercase;
+    }
+    
+    .document-link {
+        color: var(--secondary);
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .document-link:hover { text-decoration: underline; }
+    
+    .action-group {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn {
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.2s;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .btn-approve {
+        background: var(--success);
+        color: white;
+    }
+    .btn-approve:hover { background: #059669; }
+    
+    .btn-reject {
+        background: var(--danger);
+        color: white;
+    }
+    .btn-reject:hover { background: #b91c1c; }
+    
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+    .empty-state i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header-bar">
+        <h1>Advocate KYC Verification Portal</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+    
+
+
+    <div class="card">
+        {% if advocates %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Registration ID</th>
+                    <th>Advocate Name</th>
+                    <th>Bar Council No.</th>
+                    <th>Uploaded Documents</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for adv in advocates %}
+                <tr>
+                    <td><strong>{{ adv.unique_id }}</strong><br><small>{{ adv.email }}</small></td>
+                    <td>{{ adv.first_name }} {{ adv.last_name }}</td>
+                    <td>{{ adv.bar_registration_number }}</td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            {% if adv.bar_id_path %}
+                                <a href="{{ url_for('download_document', filename=adv.bar_id_path) }}" target="_blank" class="document-link">
+                                    <i class="fas fa-file-pdf"></i> Bar ID Card
+                                </a>
+                            {% endif %}
+                            {% if adv.headshot_path %}
+                                <a href="{{ url_for('download_document', filename=adv.headshot_path) }}" target="_blank" class="document-link">
+                                    <i class="fas fa-image"></i> Headshot
+                                </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td><span class="badge">Pending Overview</span></td>
+                    <td>
+                        <div class="action-group">
+                            <form action="{{ url_for('admin_kyc_approve', advocate_id=adv.id) }}" method="POST">
+                                <button type="submit" class="btn btn-approve" onclick="return confirm('Approve this advocate for active duty?');">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </form>
+                            <form action="{{ url_for('admin_reject_kyc', advocate_id=adv.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to REJECT this KYC application?');">
+                                <button type="submit" class="btn btn-reject">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h2>All Caught Up!</h2>
+            <p>There are no new advocates awaiting Bar Council verification.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

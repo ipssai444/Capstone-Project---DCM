@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Citizen Dashboard | Digital Complaint Management System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --primary-light: #3b82f6;
+      --secondary: #10b981;
+      --secondary-dark: #047857;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --danger: #dc2626;
+      --danger-light: #ef4444;
+      --warning: #fbbf24;
+      --success: #34d399;
+      --info: #06b6d4;
+      --light-bg: #f9fafb;
+      --white: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --border-radius: 12px;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--light-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--primary);
+      color: var(--white);
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header .logo {
+      font-weight: 700;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header .logo i {
+      font-size: 1.5rem;
+    }
+    header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header .user-info .avatar {
+      width: 36px;
+      height: 36px;
+      background-color: var(--accent);
+      border-radius: 50%;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    
+    /* Notification Widget Styling */
+    header .notification {
+      position: relative;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 50%;
+      transition: background-color 0.3s ease;
+      color: #d1d5db;
+      margin-right: 0.5rem;
+    }
+    header .notification:hover {
+      color: var(--white);
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    header .notification .badge {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 18px;
+      text-align: center;
+    }
+    .badge.hidden {
+        display: none !important;
+    }
+
+    /* Notification Dropdown Panel */
+    .notification-panel {
+        display: none; /* Hidden by default */
+        position: absolute;
+        top: 50px;
+        right: 0;
+        width: 360px;
+        max-height: 400px;
+        overflow-y: auto;
+        background-color: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        z-index: 1100;
+    }
+    .notification-header {
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--primary-dark);
+        background-color: var(--gray-100);
+    }
+    .notification-item {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: var(--light-bg);
+    }
+    .notification-item a {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    .notification-item.unread {
+        background-color: #eef2ff; /* Highlight unread item */
+        font-weight: 500;
+        border-left: 4px solid var(--primary);
+        padding-left: calc(1rem - 4px);
+    }
+
+    /* Custom styles for professional flash messages */
+.alert-success {
+    background-color: #d1f7e0; /* Light green */
+    border: 1px solid var(--success);
+    color: var(--secondary-dark); /* Dark green text */
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.alert-success i {
+    color: var(--secondary-dark);
+    font-size: 1.2rem;
+}
+
+    /* NEW: CSS for Fade-out Animation */
+    @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+    .flash-message-fade {
+        animation: fadeOut 0.5s ease-out 4.5s forwards; /* Fades out after 4.5s */
+    }
+
+
+    /* Layout */
+    .dashboard-wrapper {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    @media (max-width: 768px) {
+      .dashboard-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    nav.sidebar {
+      background-color: var(--white);
+      box-shadow: var(--shadow);
+      padding-top: 2rem;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    nav.sidebar ul {
+      list-style: none;
+    }
+    nav.sidebar ul li {
+      margin-bottom: 1rem;
+    }
+    nav.sidebar ul li a {
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      padding: 0.75rem 2rem;
+      border-left: 4px solid transparent;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    nav.sidebar ul li a i {
+      margin-right: 1rem;
+      font-size: 1.2rem;
+      width: 24px;
+      text-align: center;
+      color: var(--primary);
+    }
+    nav.sidebar ul li a:hover,
+    nav.sidebar ul li a.active {
+      background-color: var(--primary-light);
+      color: var(--white);
+      border-left-color: var(--accent);
+      font-weight: 700;
+    }
+    @media (max-width: 768px) {
+      nav.sidebar {
+        position: relative;
+        height: auto;
+        padding-bottom: 1rem;
+      }
+    }
+
+    /* Main Content */
+    main.content {
+      background-color: var(--light-bg);
+      padding: 2rem 3rem;
+      overflow-y: auto;
+      min-height: calc(100vh - 64px);
+    }
+    @media (max-width: 768px) {
+      main.content {
+        padding: 1rem 1.5rem;
+      }
+    }
+
+    /* Dashboard Header */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .dashboard-header h1 {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 1.9rem;
+    }
+    .dashboard-header p {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 1rem;
+      margin-top: 0.25rem;
+    }
+    .dashboard-header .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Buttons */
+    button.btn {
+      cursor: pointer;
+      border-radius: var(--border-radius);
+      padding: 0.7rem 1.3rem;
+      font-weight: 600;
+      transition: var(--transition);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+    }
+    button.btn-primary {
+      background-color: var(--primary);
+      color: var(--white);
+    }
+    button.btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+    button.btn-secondary {
+      background-color: var(--gray-200);
+      color: var(--text-primary);
+    }
+    button.btn-secondary:hover {
+      background-color: var(--gray-300);
+    }
+
+    /* Statistic Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      border-left: 6px solid var(--primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+    .stat-card:hover {
+      filter: drop-shadow(0 4px 6px rgba(38,97,253,0.3));
+    }
+    .stat-icon {
+      font-size: 2.5rem;
+      padding: 0.5rem;
+      color: var(--white);
+      border-radius: 12px;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+    .stat-icon.total {
+      background-color: var(--primary);
+    }
+    .stat-icon.resolved {
+      background-color: var(--secondary);
+    }
+    .stat-icon.pending {
+      background-color: var(--warning);
+    }
+    .stat-icon.rating {
+      background-color: var(--accent);
+    }
+    .stat-value {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .stat-label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .stat-trend {
+      font-size: 0.875rem;
+      color: var(--secondary-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 0.5rem;
+    }
+    .stat-trend i {
+      color: var(--primary);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .quick-actions h2 {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+    }
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem;
+    }
+    .action-card {
+      background-color: var(--primary-light);
+      color: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .action-card:hover {
+      background-color: var(--primary-dark);
+      box-shadow: var(--shadow-lg);
+    }
+    .action-icon {
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+
+    /* Recent Complaints Table */
+    .recent-complaints {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem 2rem;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+    .recent-complaints h2 {
+      margin-bottom: 1rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+    }
+    th, td {
+      border-bottom: 1px solid var(--gray-300);
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+    th {
+      background-color: var(--gray-100);
+      font-weight: 700;
+    }
+    tr:hover {
+      background-color: var(--gray-50);
+    }
+    .status-badge {
+            display: inline-block;
+            white-space: nowrap;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--white);
+      background-color: #6b7280; /* Fallback for unknown statuses */
+    }
+    .status-open {
+      background-color: var(--warning);
+      color: #92400e;
+    }
+    /* MODIFICATION 1: CSS FIX */
+    .status-in-progress {
+      background-color: var(--primary);
+      color: var(--white);
+    }
+    .status-resolved {
+      background-color: var(--secondary);
+      color: #065f46;
+    }
+    .status-assigned {
+      background-color: var(--primary-light);
+      color: var(--white);
+    }
+    .status-closed {
+      background-color: var(--gray-400);
+      color: var(--text-primary);
+    }
+    .status-awaiting-doc, .status-awaiting-documents {
+      background-color: #8b5cf6;
+      color: var(--white);
+    }
+    .status-pending-kyc, .status-pending-kyc-review {
+      background-color: #f59e0b;
+      color: var(--white);
+    }
+    .status-rejected {
+      background-color: #ef4444;
+      color: var(--white);
+    }
+
+    /* Feedback Section */
+    .feedback-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .feedback-section {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 600px;
+      position: relative;
+    }
+    .feedback-close {
+       position: absolute;
+       top: 1rem;
+       right: 1.5rem;
+       font-size: 1.5rem;
+       cursor: pointer;
+       color: var(--text-secondary);
+    }
+    .feedback-section h2 {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    .feedback-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1.5rem;
+      color: var(--warning);
+    }
+    .feedback-comments {
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      resize: vertical;
+      width: 100%;
+      min-height: 72px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--gray-300);
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+    .feedback-comments:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 6px var(--primary-light);
+    }
+    .feedback-submit {
+      margin-top: 1rem;
+      padding: 0.6rem 1.4rem;
+      background-color: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .feedback-submit:hover {
+      background-color: var(--primary-dark);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--gray-100);
+      border-radius: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .dashboard-wrapper {
+        grid-template-columns: 1fr;
+      }
+      nav.sidebar {
+        position: relative;
+        height: auto;
+        box-shadow: none;
+        border-bottom: 1px solid var(--gray-200);
+      }
+      main.content {
+        margin-left: 0;
+        padding: 1rem 1.5rem;
+      }
+    }
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .actions-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      .feedback-section {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-label="Digital Complaint System Logo">
+      <i class="fas fa-balance-scale"></i> Digital Complaint System
+    </div>
+    <div class="user-info" aria-label="User Information">
+      <div class="notification-widget" style="position: relative;">
+        <div class="notification" aria-label="Notifications" tabindex="0" role="button" onclick="toggleNotificationPanel(event)">
+            <i class="fas fa-bell"></i>
+            <span class="badge hidden" id="notificationCount">0</span>
+        </div>
+        
+        <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">Notifications (<span id="panelCount">0</span> Unread)</div>
+            <div id="notificationList">
+                <div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-style: italic;" id="emptyState">No unread notifications.</div>
+            </div>
+        </div>
+      </div>
+      <div class="avatar" aria-label="User Initials">
+        {% if user_name %}
+          {{ user_name.split(' ')[0][0] }}{{ user_name.split(' ')[1][0] if user_name.split(' ')[1:] else '' }}
+        {% else %}
+          JD
+        {% endif %}
+      </div>
+      <div>
+        <div><strong>{{ user_name | default('Citizen') }}</strong></div>
+        <div style="font-size: 0.875rem; color: var(--text-secondary);">Citizen</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-wrapper">
+    <nav class="sidebar" aria-label="Primary Navigation">
+      <ul>
+        <li><a href="/dashboard/citizen" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="/file-complaint"><i class="fas fa-file-alt"></i> File New Complaint</a></li>
+        <li><a href="#" onclick="openTrackComplaintModal()"><i class="fas fa-search"></i> Track Complaint</a></li>
+        <li><a href="#" onclick="openFeedbackModal()"><i class="fas fa-star"></i> Feedback & Ratings</a></li>
+        <li><a href="#" onclick="toggleNotificationPanel(event)"><i class="fas fa-bell"></i> Notifications</a></li>
+        <li><a href="/citizen/analytics"><i class="fas fa-chart-bar"></i> My Analytics</a></li>
+        <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+        <li><a href="#"><i class="fas fa-user"></i> Profile Settings</a></li>
+        <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </nav>
+    <main class="content" tabindex="0" role="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-check-circle"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+      <section class="dashboard-header" aria-label="Welcome and actions">
+        <div>
+          <h1>Welcome back, {{ user_name.split(' ')[0] | default('John') }}!</h1>
+          <p>Track your complaints and access citizen services</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="window.location.href='/file-complaint'">
+            <i class="fas fa-plus"></i> New Complaint
+          </button>
+          <button class="btn btn-secondary" onclick="refreshDashboard()">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Dashboard statistics overview">
+        <article class="stat-card" tabindex="0" role="region" aria-label="Total complaints filed">
+          <div class="stat-icon total"><i class="fas fa-file-alt"></i></div>
+          <div class="stat-value" id="totalComplaints">{{ counts.total | default(0) }}</div>
+          <div class="stat-label">Total Complaints Filed</div>
+          <div class="stat-trend"><i class="fas fa-arrow-up"></i> +2 this month</div>
+        </article>
+
+        <article class="stat-card" tabindex="0" role="region" aria-label="Complaints resolved">
+          <div class="stat-icon resolved"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value" id="resolvedComplaints">{{ counts.resolved | default(0) }}</div>
+          <div class="stat-label">Resolved Complaints</div>
+          {% set resolution_rate = (counts.resolved / counts.total) * 100 if counts.total else 0 %}
+          <div class="stat-trend"><i class="fas fa-arrow-up"></i> {{ resolution_rate | round(1) }}% resolution rate</div>
+        </article>
+
+        <article class="stat-card" tabindex="0" role="region" aria-label="Pending complaints">
+          <div class="stat-icon pending"><i class="fas fa-clock"></i></div>
+          <div class="stat-value" id="pendingComplaints">{{ counts.pending | default(0) }}</div>
+          <div class="stat-label">Pending Complaints</div>
+          <div class="stat-trend"><i class="fas fa-clock"></i> Avg 5.2 days</div>
+        </article>
+
+        <article class="stat-card" tabindex="0" role="region" aria-label="Satisfaction rating">
+          <div class="stat-icon rating"><i class="fas fa-star"></i></div>
+          <div class="stat-value" id="satisfactionRating">4.2</div>
+          <div class="stat-label">Satisfaction Rating</div>
+          <div class="stat-trend"><i class="fas fa-arrow-up"></i> +0.3 improvement</div>
+        </article>
+      </section>
+
+      <section class="quick-actions" aria-label="Quick action shortcuts">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+          <button class="action-card" onclick="window.location.href='/file-complaint'" aria-label="File new complaint">
+            <div class="action-icon"><i class="fas fa-plus"></i></div>
+            <div class="action-title">File New Complaint</div>
+          </button>
+          <a href="#" class="action-card" onclick="openTrackComplaintModal(); return false;" aria-label="Track your complaint">
+            <div class="action-icon"><i class="fas fa-search"></i></div>
+            <div class="action-title">Track Complaint</div>
+          </a>
+          <button class="action-card" onclick="openFeedbackModal()" aria-label="Provide feedback and ratings">
+            <div class="action-icon"><i class="fas fa-star"></i></div>
+            <div class="action-title">Feedback & Ratings</div>
+          </button>
+          <button class="action-card" onclick="toggleNotificationPanel(event)" aria-label="View Notifications">
+            <div class="action-icon"><i class="fas fa-bell"></i></div>
+            <div class="action-title">Notifications</div>
+          </button>
+        </div>
+      </section>
+
+      <section class="recent-complaints" aria-label="Recent complaint list">
+        <h2>My Recent Complaints</h2>
+        <table aria-describedby="recentComplaints">
+          <thead>
+            <tr>
+              <th scope="col">Complaint ID</th>
+              <th scope="col">Title</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+              <th scope="col">Assigned Advocate</th>
+              <th scope="col">Date Filed</th>
+            </tr>
+          </thead>
+          <tbody id="recentComplaintsList">
+            {% for complaint in complaints %}
+            <tr>
+              <td>
+    <a href="{{ url_for('citizen_case_tracking', complaint_id=complaint.complaint_id) }}" style="color: var(--primary); font-weight: 600;">
+        {{ complaint.case_number or '#' + complaint.complaint_id|string }}
+    </a>
+</td>
+              <td>{{ complaint.petition_title }}</td>
+              <td>{{ complaint.category }}</td>
+              <td><span class="status-badge status-{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span></td>
+              <td>{{ complaint.advocate_name }}</td>
+              <td>{{ complaint.date_filed.strftime('%b %d, %Y') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                    You have not filed any complaints yet. Use the "File New Complaint" button to start.
+                </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <div id="feedbackModal" class="feedback-modal-overlay" onclick="closeFeedbackModal(event)">
+        <section class="feedback-section" aria-label="Feedback and ratings" onclick="event.stopPropagation()">
+            <span class="feedback-close" onclick="closeFeedbackModal(event)" aria-label="Close modal">&times;</span>
+            
+            <style>
+                .feedback-group { margin-bottom: 1.5rem; text-align: left; }
+                .feedback-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); font-size: 0.9rem; }
+                .feedback-select { width: 100%; padding: 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-family: inherit; font-size: 0.9rem; margin-bottom: 0.5rem; outline: none; transition: border-color 0.2s;}
+                .feedback-select:focus { border-color: var(--primary); }
+                .feedback-radio-group { display: flex; gap: 1.5rem; align-items: center; }
+                .feedback-radio-group label { font-weight: 400; display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;}
+                .feedback-radio-group input { cursor: pointer; width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+                .feedback-header { margin-bottom: 1.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 1rem; text-align: left;}
+                .feedback-header h2 { margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+                .feedback-header p { color: var(--text-secondary); margin: 0.3rem 0 0 0; font-size: 0.9rem; }
+                .model-btn-row { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;}
+                .btn-cancel { background: var(--gray-100); color: var(--text-primary); border: none; padding: 0.8rem 1.5rem; border-radius: var(--border-radius); font-weight: 600; cursor: pointer; transition: 0.2s;}
+                .btn-cancel:hover { background: var(--gray-200); }
+                .feedback-submit { margin-top: 0 !important; width: auto !important; }
+            </style>
+
+            <div class="feedback-header">
+                <h2>Digital Platform Feedback</h2>
+                <p>Help us improve your legal case tracking experience.</p>
+            </div>
+
+            <div class="feedback-group">
+                <label>Overall Satisfaction</label>
+                <div class="feedback-controls" role="radiogroup" aria-label="Satisfaction rating stars" style="margin: 0; justify-content: flex-start; gap: 0.5rem;">
+                    <span class="fas fa-star" tabindex="0" role="radio" aria-checked="false" data-rating="1"></span>
+                    <span class="fas fa-star" tabindex="0" role="radio" aria-checked="false" data-rating="2"></span>
+                    <span class="fas fa-star" tabindex="0" role="radio" aria-checked="false" data-rating="3"></span>
+                    <span class="fas fa-star" tabindex="0" role="radio" aria-checked="false" data-rating="4"></span>
+                    <span class="fas fa-star" tabindex="0" role="radio" aria-checked="false" data-rating="5"></span>
+                </div>
+            </div>
+
+            <div class="feedback-group">
+                <label for="feedbackArea">Area of Feedback</label>
+                <select id="feedbackArea" class="feedback-select">
+                    <option value="" disabled selected>Select an option...</option>
+                    <option value="filing">Complaint Filing Process</option>
+                    <option value="tracking">Case Tracking & Status Navigation</option>
+                    <option value="advocate">Advocate Assignment</option>
+                    <option value="kyc">KYC / Document Verification</option>
+                    <option value="other">Other / General UI</option>
+                </select>
+            </div>
+
+            <div class="feedback-group">
+                <label>Did you encounter a technical bug?</label>
+                <div class="feedback-radio-group">
+                    <label><input type="radio" name="tech_bug" value="yes"> Yes</label>
+                    <label><input type="radio" name="tech_bug" value="no" checked> No</label>
+                </div>
+            </div>
+
+            <div class="feedback-group">
+                <label for="feedbackComments">Detailed Comments</label>
+                <textarea
+                id="feedbackComments"
+                class="feedback-comments"
+                placeholder="Please describe your experience or the technical issue you faced..."
+                aria-label="Feedback comments"
+                style="min-height: 100px; margin-bottom: 0;"
+                ></textarea>
+            </div>
+
+            <div class="model-btn-row">
+                <button class="btn-cancel" onclick="closeFeedbackModal(event)" type="button">Cancel</button>
+                <button class="feedback-submit" aria-label="Submit feedback">Submit Feedback</button>
+            </div>
+        </section>
+      </div>
+    </main>
+
+  <script>
+    // --- NOTIFICATION JAVASCRIPT START ---
+    const notificationPanel = document.getElementById('notificationPanel');
+    const notificationCount = document.getElementById('notificationCount');
+    const notificationList = document.getElementById('notificationList');
+    const panelCount = document.getElementById('panelCount');
+    const emptyState = document.getElementById('emptyState');
+
+    window.toggleNotificationPanel = function(event) {
+        if (event && event.stopPropagation) { event.stopPropagation(); }
+        if (notificationPanel.style.display === 'block') {
+            notificationPanel.style.display = 'none';
+        } else {
+            // Re-fetch notifications whenever the panel is opened
+            fetchNotifications(true); 
+            notificationPanel.style.display = 'block';
+        }
+    }
+    
+    // Close panel when clicking outside
+    document.addEventListener('click', (event) => {
+        const widget = document.querySelector('.notification-widget');
+        if (widget && !widget.contains(event.target) && notificationPanel.style.display === 'block') {
+            notificationPanel.style.display = 'none';
+        }
+    });
+
+    window.markAsRead = async function(notificationId, link) {
+        try {
+            // Optimistically update the UI
+            const item = link.closest('.notification-item');
+            if (item) {
+                item.classList.remove('unread');
+                item.style.borderLeft = 'none';
+            }
+
+            const response = await fetch(`/notifications/mark-read/${notificationId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            if (response.ok) {
+                // Decrement the count after successful mark-read
+                let currentCount = parseInt(notificationCount.textContent || 0);
+                if (currentCount > 0) {
+                    currentCount--;
+                    notificationCount.textContent = currentCount;
+                    panelCount.textContent = currentCount;
+                    if (currentCount === 0) {
+                        notificationCount.classList.add('hidden');
+                        if (notificationList.children.length > 0) notificationList.lastElementChild.style.display = 'block';
+                    }
+                }
+            } else {
+                 console.error("Failed to mark notification as read.");
+                 // Revert UI if fetch failed
+                 if (item) item.classList.add('unread');
+            }
+        } catch (error) {
+            console.error('Error marking notification as read:', error);
+        }
+    }
+
+
+    async function fetchNotifications(updatePanel = false) {
+        let retries = 0;
+        const maxRetries = 3;
+        while (retries < maxRetries) {
+            try {
+                const response = await fetch('/notifications');
+                if (response.status === 401) return; // Not logged in
+
+                const notifications = await response.json();
+                const unreadCount = notifications.length;
+
+                notificationCount.textContent = unreadCount;
+                panelCount.textContent = unreadCount;
+
+                if (unreadCount > 0) {
+                    notificationCount.classList.remove('hidden');
+                } else {
+                    notificationCount.classList.add('hidden');
+                }
+
+                if (updatePanel) {
+                    renderNotifications(notifications);
+                }
+                return; // Success
+            } catch (error) {
+                retries++;
+                const delay = Math.pow(2, retries) * 1000; // 2s, 4s, 8s
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+        }
+        console.error('Failed to fetch notifications after multiple retries.');
+    }
+
+    function renderNotifications(notifications) {
+        notificationList.innerHTML = ''; // Clear previous list
+        
+        if (notifications.length === 0) {
+             notificationList.innerHTML = '<div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-style: italic;">No unread notifications.</div>';
+             return;
+        }
+
+        notifications.forEach(n => {
+            const item = document.createElement('div');
+            item.className = `notification-item unread`;
+            
+            // Citizen notifications link to the case tracking page
+            let navUrl = n.complaint_id ? `/citizen/track-case/${n.complaint_id}` : '#';
+            
+            // Format date for display
+            const date = new Date(n.created_at);
+            const dateString = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            // Build the link and mark-read call
+            item.innerHTML = `
+                <a href="${navUrl}" onclick="markAsRead(${n.notification_id}, this); toggleNotificationPanel();">
+                    <p style="margin-bottom: 0.25rem;">${n.message}</p>
+                    <small style="color: var(--text-secondary); opacity: 0.7;">
+                        <i class="fas fa-calendar-alt"></i> ${dateString}
+                    </small>
+                </a>
+            `;
+            notificationList.appendChild(item);
+        });
+    }
+
+    // Initialize on load and set up periodic refresh
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchNotifications(false); // Initial count without opening panel
+        // Check for new notifications every 30 seconds
+        setInterval(() => fetchNotifications(false), 30000); 
+    });
+
+    // --- NOTIFICATION JAVASCRIPT END ---
+    
+    // Feedback star rating logic
+    const stars = document.querySelectorAll(".feedback-controls .fa-star");
+    let selectedRating = 0;
+
+    stars.forEach((star) => {
+      star.addEventListener("click", () => {
+        selectedRating = parseInt(star.dataset.rating);
+        updateStars();
+      });
+      star.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          star.click();
+        }
+      });
+    });
+
+    function updateStars() {
+      stars.forEach((star) => {
+        if (parseInt(star.dataset.rating) <= selectedRating) {
+          star.classList.add("selected");
+          star.setAttribute("aria-checked", "true");
+          star.style.color = "var(--accent)";
+        } else {
+          star.classList.remove("selected");
+          star.setAttribute("aria-checked", "false");
+          star.style.color = "var(--gray-400)";
+        }
+      });
+    }
+
+    document.querySelector(".feedback-submit").addEventListener("click", async () => {
+      const comments = document.querySelector(".feedback-comments").value;
+      const area = document.getElementById("feedbackArea") ? document.getElementById("feedbackArea").value : '';
+      const techBugEl = document.querySelector('input[name="tech_bug"]:checked');
+      const techBug = techBugEl ? techBugEl.value : 'no';
+      const submitBtn = document.querySelector(".feedback-submit");
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      
+      try {
+          const response = await fetch('/submit-feedback', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                  rating: selectedRating,
+                  feedbackArea: area,
+                  techBug: techBug,
+                  comments: comments
+              })
+          });
+          
+          const result = await response.json();
+          if (result.success) {
+              alert('Thank you! Your feedback has been successfully submitted and saved to our database.');
+              
+              // Clear form
+              document.querySelector(".feedback-comments").value = "";
+              if(document.getElementById("feedbackArea")) document.getElementById("feedbackArea").selectedIndex = 0;
+              if (document.querySelector('input[name="tech_bug"][value="no"]')) document.querySelector('input[name="tech_bug"][value="no"]').checked = true;
+              selectedRating = 0;
+              updateStars();
+              
+              // Close Modal
+              document.getElementById('feedbackModal').style.display = 'none';
+          } else {
+              alert('Error submitting feedback: ' + result.error);
+          }
+      } catch (error) {
+          console.error('Error:', error);
+          alert('A network error occurred while submitting feedback.');
+      } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Feedback';
+      }
+    });
+
+    function openTrackComplaintModal() {
+        let caseNumber = prompt("Enter Case Number or Complaint ID to track (e.g. MISC/2026/00021):");
+        if (caseNumber && caseNumber.trim() !== "") {
+            window.location.href = "/track/" + encodeURIComponent(caseNumber.trim());
+        }
+    }
+
+    function openFeedbackModal() {
+        document.getElementById('feedbackModal').style.display = 'flex';
+    }
+
+    function closeFeedbackModal(event) {
+        if (!event || event.target.id === 'feedbackModal' || event.target.classList.contains('feedback-close') || event.target.classList.contains('btn-cancel')) {
+            document.getElementById('feedbackModal').style.display = 'none';
+        }
+    }
+
+    // Refresh dashboard placeholder
+    function refreshDashboard() {
+      window.location.reload(); // Simple page reload
+    }
+    
+    // --- NEW: AUTO-DISMISS FLASH MESSAGES ---
+    document.addEventListener('DOMContentLoaded', function() {
+        const flashMessages = document.querySelectorAll('.alert');
+
+        flashMessages.forEach(msg => {
+            // Add a class that starts the fade-out animation after 4.5 seconds
+            msg.classList.add('flash-message-fade');
+
+            // Remove the element from the DOM completely after the animation finishes (5 seconds total)
+            setTimeout(() => {
+                msg.remove();
+            }, 5000); 
+        });
+
+        // Ensure the manual tracking form logic (if present) is handled here if needed.
+        // ... (rest of your existing JS logic, e.g., notification setup)
+    });
+    // --- END AUTO-DISMISS FLASH MESSAGES ---
+  </script>
+
+  </body>

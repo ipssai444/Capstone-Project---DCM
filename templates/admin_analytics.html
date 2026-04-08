@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics & Reports | ACT Oversight{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary: #0f766e; /* Dark Teal */
+            --secondary: #1e3a8a; /* Deep Navy */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .page-header {
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Chart Grid Layout */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Line Chart (2/3) and Pie Chart (1/3) */
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Performance Table */
+        .performance-section {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .ranking-table th,
+        .ranking-table td {
+            padding: 0.8rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .ranking-table th {
+            background: var(--light-bg);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .ranking-table td {
+            font-size: 0.85rem;
+        }
+        .act-score-cell {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .btn-back {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <i class="fas fa-chart-line" style="font-size: 1.5rem;"></i>
+            <h1 style="font-size: 1.5rem;">Admin Panel</h1>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </header>
+
+    <div class="main-container">
+        
+
+        <div class="page-header">
+            <h1>System Analytics & Performance Reports</h1>
+            <p style="color: var(--text-secondary);">Oversight on case flow, resolution times, and Advocate performance metrics.</p>
+        </div>
+
+        <div class="chart-grid">
+            
+            <div class="chart-card">
+                <h2 class="section-title"><i class="fas fa-chart-area"></i> Filing and Resolution Trend (Last 6 Months)</h2>
+                <canvas id="monthlyTrendChart" style="max-height: 400px;"></canvas>
+            </div>
+            
+            <div class="chart-card">
+                <h2 class="section-title"><i class="fas fa-chart-pie"></i> Current Case Status Distribution</h2>
+                <canvas id="statusPieChart" style="max-height: 400px;"></canvas>
+            </div>
+
+        </div>
+        
+        <div class="performance-section">
+            <h2 class="section-title"><i class="fas fa-medal"></i> Top Advocate Performance Ranking</h2>
+            <table class="ranking-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Advocate Name</th>
+                        <th>Specialization</th>
+                        <th>Total Assigned</th>
+                        <th>Resolved Cases</th>
+                        <th>Resolution Rate</th>
+                        <th>Avg. ACT Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adv in data.advocate_ranking %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ adv.first_name }} {{ adv.last_name }}</td>
+                        <td><span style="color: var(--text-secondary);">{{ adv.specialization[:40] }}{% if adv.specialization|length > 40 %}...{% endif %}</span></td>
+                        <td>{{ adv.assigned_total }}</td>
+                        <td>{{ adv.resolved_count }}</td>
+                        <td>
+                            <span style="font-weight: 700; color: {{ 'var(--success)' if adv.resolution_rate|replace('%', '')|float > 50 else 'var(--warning)' }}">
+                                {{ adv.resolution_rate }}
+                            </span>
+                        </td>
+                        <td class="act-score-cell">{{ adv.avg_act_score }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary);">
+                            No advocate data available for ranking.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data passed from Flask
+            const data = {{ data | tojson | safe }};
+
+            // --- Utility: Map categories to colors ---
+            // CORRECTED COLOR PALETTE FOR BETTER VISUAL DISTINCTION
+            // --- Utility: Map categories to colors ---
+            const statusColors = {
+                // Use the exact hex values you wanted for distinction
+                'Assigned': '#1e3a8a',       // Deep Navy
+                'In Progress': '#3B82F6',    // Bright Blue (for 'In Progress')
+                'Resolved': '#10b981',       // Green
+                'Closed': '#6b7280',         // Dark Grey
+                'New': '#F59E0B',            // Amber/Warning (If DB returns 'New')
+                'Filed': '#F59E0B',          // Amber/Warning (If DB returns 'Filed')
+                'Need Info': '#fbbf24'       // Yellow
+            };
+            
+            // --- FIX: Ensure status names are clean before looking up color ---
+            const statusLabels = data.status_distribution.map(item => item.status);
+            const statusCounts = data.status_distribution.map(item => item.count);
+            
+            // Remove spaces from multi-word statuses (like 'In Progress' -> 'InProgress') for mapping
+            // Note: Chart.js labels will retain spaces.
+            const backgroundColors = statusLabels.map(label => statusColors[label.replace(' ', '')] || statusColors[label] || '#9ca3af'); 
+
+            new Chart(document.getElementById('statusPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusCounts,
+                        backgroundColor: backgroundColors,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: false }
+                    }
+                }
+            });
+
+            // --- 2. Monthly Trend Line Chart ---
+            const monthLabels = data.monthly_trend.map(item => {
+                const [year, month] = item.month_year.split('-');
+                return new Date(year, month - 1).toLocaleString('default', { month: 'short', year: '2-digit' });
+            });
+            const filedData = data.monthly_trend.map(item => item.filed);
+            const resolvedData = data.monthly_trend.map(item => item.resolved);
+
+            // --- 2. Monthly Trend Line Chart ---
+            // ... (Lines remain the same)
+            
+            new Chart(document.getElementById('monthlyTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: monthLabels,
+                    datasets: [
+                        {
+                            label: 'Complaints Filed',
+                            data: filedData,
+                            borderColor: '#1e3a8a', // Using Deep Navy Hex
+                            backgroundColor: 'rgba(30, 58, 138, 0.1)', // Light Navy background
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Complaints Resolved',
+                            data: resolvedData,
+                            borderColor: '#10b981', // Using Green Hex
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)', // Light Green background
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                // ... (rest of options remains the same)
+            });
+        });
+    </script>
+
+{% endblock %}

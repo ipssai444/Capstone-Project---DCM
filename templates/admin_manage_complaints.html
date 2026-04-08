@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint Master Directory - Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --secondary: #1e3a8a;
+        --success: #10b981;
+        --danger: #dc2626;
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-muted: #64748b;
+    }
+    body { background: var(--bg); font-family: 'Inter', sans-serif; }
+    
+    .container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 30px;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 20px;
+    }
+    
+    .header-bar h1 {
+        font-size: 28px;
+        color: var(--secondary);
+        margin: 0;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .subtitle {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-top: 5px;
+    }
+    
+    .btn-back {
+        background: var(--primary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+        height: 100%;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-back:hover { background: #0d9488; }
+    
+    .card {
+        background: var(--card);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    /* Filters Bar */
+    .filters-bar {
+        padding: 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .form-group input, .form-group select {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        border-color: var(--primary);
+    }
+    
+    /* Table Styles */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th {
+        background: #ffffff;
+        padding: 15px 20px;
+        text-align: left;
+        font-weight: 700;
+        color: #475569;
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+    }
+    
+    td {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: middle;
+    }
+    
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+    
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+
+    .status-New { background: #e0e7ff; color: #3730a3; }
+    .status-Filed, .status-Open { background: #e2e8f0; color: #475569; }
+    .status-Assigned { background: #dbeafe; color: #1e40af; }
+    .status-In-Progress, .status-Hearing-Scheduled { background: #fef08a; color: #854d0e; }
+    .status-Resolved { background: #d1fae5; color: #065f46; }
+    .status-Closed, .status-Invalid { background: #fee2e2; color: #991b1b; }
+
+    .action-group {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn {
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.2s;
+        text-decoration: none;
+        font-size: 13px;
+    }
+    
+    .btn-view {
+        background: var(--secondary);
+        color: white;
+    }
+    .btn-view:hover { opacity: 0.9; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 15px;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        
+        <div class="header-bar">
+            <div>
+                <h1><i class="fas fa-folder-open"></i> Complaint Directory</h1>
+                <div class="subtitle">System-wide overview and administrative control of all legal filings.</div>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Admin Dashboard
+            </a>
+        </div>
+        
+        <div class="card">
+            
+            <div class="filters-bar">
+                <div class="form-group" style="flex-grow: 1; max-width: 300px;">
+                    <label>Search Query</label>
+                    <input type="text" id="searchInput" placeholder="Search ID, Title, or Advocate..." onkeyup="filterTable()">
+                </div>
+                <div class="form-group">
+                    <label>Status Filter</label>
+                    <select id="statusFilter" onchange="filterTable()">
+                        <option value="">All Statuses</option>
+                        <option value="Filed">Filed</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category Filter</label>
+                    <select id="categoryFilter" onchange="filterTable()">
+                        <option value="">All Categories</option>
+                        <!-- Dynamic Categories If needed -->
+                    </select>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="complaintsTable">
+                    <thead>
+                        <tr>
+                            <th>Primary ID / Date</th>
+                            <th>Petitioner & Title</th>
+                            <th>Category / Act</th>
+                            <th>Jurisdiction</th>
+                            <th>Assigned Advocate</th>
+                            <th>Status (SLA)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaints %}
+                            <tr class="case-row" data-status="{{ c.status }}" data-category="{{ c.category }}">
+                                <td>
+                                    <strong>{{ c.case_number or ('#' ~ c.complaint_id) }}</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">{{ c.date_filed.strftime('%b %d, %Y') }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ c.citizen_name or 'Unknown Citizen' }}</strong><br>
+                                    <span style="font-size: 13px;">{{ c.petition_title[:40] }}{% if c.petition_title|length > 40 %}...{% endif %}</span>
+                                </td>
+                                <td>
+                                    {{ c.category }}<br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">{{ c.case_type }}</span>
+                                </td>
+                                <td>
+                                    {{ c.court_location or 'N/A' }}<br>
+                                    <span style="font-size: 12px; color: var(--primary);">{{ c.district }}</span>
+                                </td>
+                                <td>
+                                    {% if c.advocate_name and c.advocate_name != 'Unassigned' %}
+                                        <strong>{{ c.advocate_name }}</strong><br>
+                                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fas fa-check-circle" style="color:var(--success)"></i> Assigned</span>
+                                    {% else %}
+                                        <span style="color: var(--danger); font-weight: 600;">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge status-{{ c.status | replace(' ', '-') }}">{{ c.status | upper }}</span>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <!-- Open the Admin tracking audit URL directly, Admins have access -->
+                                        <a href="/admin/track-case/{{ c.case_number or c.complaint_id }}" target="_blank" class="btn btn-view" title="Deep Dive into Case Evidence">
+                                            <i class="fas fa-search"></i> Audit Case
+                                        </a>
+                                        <button onclick="promptReassign({{ c.complaint_id }}, '{{ c.case_number or c.complaint_id }}')" class="btn" style="background:#fef08a; color:#854d0e;" title="Force Assigment">
+                                            <i class="fas fa-user-plus"></i> Reassign
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <i class="fas fa-clipboard-check"></i>
+                                        <h3>System Empty</h3>
+                                        <p>No complaints have been filed in the system yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            const searchVal = document.getElementById("searchInput").value.toLowerCase();
+            const statusVal = document.getElementById("statusFilter").value.toLowerCase();
+            const rows = document.querySelectorAll('.case-row');
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                const status = row.getAttribute('data-status').toLowerCase();
+
+                const matchesSearch = text.includes(searchVal);
+                const matchesStatus = (statusVal === "" || status === statusVal);
+
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function promptReassign(complaintId, caseNumber) {
+            let adEmail = prompt(`FORCE OVERRIDE: Enter Advocate License Number or Email to exclusively assign Case ${caseNumber}:`);
+            if (adEmail && adEmail.trim() !== '') {
+                // Implement AJAX fetch call to backend endpoint
+                fetch('/admin/reassign-advocate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ complaint_id: complaintId, advocate_identifier: adEmail.trim() })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.success) {
+                        alert(`Success: Case uniquely reassigned to ${data.advocate_name}!`);
+                        window.location.reload();
+                    } else {
+                        alert(`Action Failed: ${data.message}`);
+                    }
+                });
+            }
+        }
+    </script>
+{% endblock %}

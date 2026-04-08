@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Caseload - Advocate Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+        
+        .back-btn {
+            background: var(--danger-color);
+            color: var(--white);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .back-btn:hover {
+            background: #cc3131;
+        }
+
+        /* Case Table Styling */
+        .caseload-section {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .case-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .case-table th,
+        .case-table td {
+            padding: 1rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .case-table th {
+            background: var(--light-bg);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .case-table td {
+            font-size: 0.9rem;
+        }
+        
+        .case-id-link {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .case-id-link:hover {
+            text-decoration: underline;
+        }
+
+        .status-badge {
+            background-color: #6b7280; /* Fallback */
+            display: inline-block;
+            white-space: nowrap;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-Filed { background: #e5e7eb; color: var(--text-primary); }
+        .status-Assigned { background: #d1e7dd; color: #0f5132; }
+        .status-Resolved { background: #d3f9d8; color: var(--secondary-color); }
+        .status-Closed { background: #f3f4f6; color: var(--text-secondary); }
+
+        .action-button {
+            background: var(--primary-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            transition: opacity 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .action-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-gavel" style="font-size: 1.5rem;"></i>
+            <h1 style="font-size: 1.5rem; margin-left: 1rem;">Advocate Active Caseload</h1>
+        </div>
+        <a href="{{ url_for('advocate_dashboard') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </header>
+
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-bottom: 1rem;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" style="padding: 1rem; border-radius: 8px; background: #e0f2f1; color: var(--text-primary);">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>Your Assigned Cases ({{ caseload|length }})</h1>
+            <p style="color: var(--text-secondary);">Logged in as: {{ user_name }}</p>
+        </div>
+
+        <div class="caseload-section">
+            <table class="case-table">
+                <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Client Name</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Date Assigned</th>
+                        <th>Next Action Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in caseload %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}" class="case-id-link">
+    {{ case.formatted_complaint_id }}
+</a>
+                        </td>
+                        <td>{{ case.client_name }}</td>
+                        <td>{{ case.category }}</td>
+                        <td>
+                            <span class="status-badge status-{{ case.status | replace(' ', '') | title }}">
+                                {{ case.status | upper }}
+                            </span>
+                        </td>
+                        <td>{{ case.date_filed.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if case.next_hearing_date %}
+                                {{ case.next_hearing_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}" class="action-button">
+                                Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary);">
+                            You have no active cases assigned to your profile.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

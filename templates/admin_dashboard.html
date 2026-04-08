@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - System Oversight{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary: #0f766e; /* Dark Teal */
+            --secondary: #1e3a8a; /* Deep Navy */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .header {
+            /* Changed gradient to Navy/Dark Teal */
+            background: linear-gradient(135deg, var(--secondary) 0%, #173273 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .welcome-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .welcome-header h1 {
+            /* Changed H1 color to Deep Navy */
+            color: var(--secondary);
+            font-size: 2.2rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            border-left: 5px solid var(--primary);
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.2rem;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Management Grid */
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .management-section {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        .section-heading {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Action Tiles */
+        .action-tile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+        .action-tile {
+            background: var(--light-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .action-tile:hover {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* User Info */
+        .user-info {
+            font-size: 0.9rem;
+            text-align: right;
+            margin-right: 1rem;
+            color: var(--white);
+        }
+        .logout-btn {
+            /* Changed logout button color to Dark Teal */
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .logout-btn:hover {
+            background: var(--primary);
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid, .management-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+            <h1 class="header-title">System Admin Panel</h1>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <div class="user-info">
+                Admin: {{ session.user_name }}
+            </div>
+            <a href="{{ url_for('admin_logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="welcome-header">
+            <h1>Welcome to System Oversight</h1>
+            <p style="color: var(--text-secondary);">Manage users, categories, and monitor system-wide performance metrics.</p>
+        </div>
+
+        <!-- System Overview Stats (Placeholder) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">500+</div>
+                <div class="stat-label">Total Complaints Filed</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--success);">
+                <div class="stat-value">95%</div>
+                <div class="stat-label">Resolution Rate</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--warning);">
+                <div class="stat-value">4.8 Days</div>
+                <div class="stat-label">Avg. Resolution Time</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--danger);">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Overdue Complaints</div>
+            </div>
+        </div>
+
+        <div class="management-grid">
+            
+            <!-- Core Management Section -->
+            <div class="management-section" style="grid-column: 1 / -1;">
+                <h2 class="section-heading"><i class="fas fa-cogs"></i> System Management & Control</h2>
+                <div class="action-tile-grid">
+                    <a href="{{ url_for('admin_manage_complaints') }}" class="action-tile">
+                        <div class="action-icon"><i class="fas fa-folder-open"></i></div>
+                        Complaint Management
+                    </a>
+                    <a href="{{ url_for('admin_analytics') }}" class="action-tile">
+    <div class="action-icon"><i class="fas fa-chart-line"></i></div>
+    Analytics & Reports
+</a>
+                    <a href="{{ url_for('admin_manage_advocates') }}" class="action-tile">
+    <div class="action-icon"><i class="fas fa-users-cog"></i></div>
+    User Management
+</a>
+                    <a href="{{ url_for('admin_kyc') }}" class="action-tile" style="background:#fef3c7; border:1px solid #f59e0b; color:#b45309;">
+                        <div class="action-icon"><i class="fas fa-id-card-alt"></i></div>
+                        Pending KYC Review
+                    </a>
+                    <a href="{{ url_for('admin_manage_categories') }}" class="action-tile">
+    <div class="action-icon"><i class="fas fa-code-branch"></i></div>
+    Category Masters
+</a>
+                    <a href="#" class="action-tile">
+                        <div class="action-icon"><i class="fas fa-bell"></i></div>
+                        Appeal Review (NAA)
+                    </a>
+                    <a href="#" class="action-tile">
+                        <div class="action-icon"><i class="fas fa-search-dollar"></i></div>
+                        ACT Algorithm Audit
+                    </a>
+                    <a href="{{ url_for('admin_audit_logs') }}" class="action-tile">
+    <div class="action-icon"><i class="fas fa-clipboard-list"></i></div>
+    View Audit Logs
+</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}System Audit Logs | Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary: #0f766e; /* Dark Teal */
+            --secondary: #1e3a8a; /* Deep Navy */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --log-bg: #fdfdfd;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .page-header {
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Log Table Styling */
+        .log-section {
+            background: var(--log-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .log-table th,
+        .log-table td {
+            padding: 0.8rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .log-table th {
+            background: var(--light-bg);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .log-table td {
+            font-size: 0.85rem;
+            vertical-align: top;
+        }
+        
+        /* Specific Log Styling */
+        .log-action-type {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+        .LOGOUT { background: #fef2f2; color: var(--danger); }
+        .LOGIN_SUCCESS { background: #d1f7e0; color: var(--success); }
+        .ACT_ASSIGNMENT { background: #eef2ff; color: var(--secondary); }
+        .STATUS_UPDATE { background: #fffbeb; color: var(--warning); }
+        .CASE_NUMBER_GENERATED { background: #e0f2fe; color: var(--primary); }
+
+        .log-data-view {
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #f8f8f8;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            max-height: 100px;
+            overflow: auto;
+            border: 1px solid #eee;
+            margin-top: 5px;
+        }
+
+        .btn-back {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <i class="fas fa-clipboard-check" style="font-size: 1.5rem;"></i>
+            <h1 style="font-size: 1.5rem;">Admin Panel</h1>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </header>
+
+    <div class="main-container">
+        
+
+        <div class="page-header">
+            <h1>System Audit Logs & Security Trail</h1>
+            <p style="color: var(--text-secondary);">Tracking all critical user and system actions (Last 100 entries).</p>
+        </div>
+
+        <div class="log-section">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Action Type</th>
+                        <th>User/Table</th>
+                        <th>IP Address</th>
+                        <th>Record ID</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.timestamp.strftime('%b %d, %Y %I:%M:%S %p') }}</td>
+                        <td>
+                            <span class="log-action-type {{ log.action_type }}">{{ log.action_type }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ log.user_identifier }}</strong> <br>
+                            <span style="font-size:12px; color:var(--text-muted)">{{ log.user_full_name }}</span>
+                        </td>
+                        <td>{{ log.ip_address }}</td>
+                        <td>{{ log.record_id or 'N/A' }}</td>
+                        <td>
+                            {# The audit logic still works, but we don't display the JSON changes here anymore #}
+                            Action successful.
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                            No audit log entries found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+{% endblock %}

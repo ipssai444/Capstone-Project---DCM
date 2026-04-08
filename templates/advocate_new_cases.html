@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Cases - Advocate Triage Pool{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Header (Reused from Dashboard) */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-info {
+            text-align: right;
+            font-size: 0.875rem;
+        }
+
+        /* Main Content */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+
+        /* Case List Styling */
+        .case-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .case-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            border-left: 5px solid var(--warning-color); /* Highlight for UNASSIGNED */
+            transition: transform 0.2s;
+        }
+
+        .case-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .case-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .case-category {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .case-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            font-size: 0.875rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: var(--text-secondary);
+        }
+
+        .case-actions {
+            margin-top: 1.5rem;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-detail {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-detail:hover {
+            background: #102e77;
+            transform: translateY(-1px);
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .priority-high, .priority-urgent {
+            background: #fee2e2;
+            color: var(--danger-color);
+        }
+
+        .priority-medium {
+            background: #fffbeb;
+            color: var(--warning-color);
+        }
+
+        .priority-low {
+            background: #eef2ff;
+            color: var(--primary-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .back-btn {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .user-info {
+                text-align: center;
+            }
+            .main-container {
+                padding: 0 1rem;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-balance-scale" style="font-size: 1.5rem;"></i>
+            <h1 class="header-title">Unassigned Case Pool</h1>
+        </div>
+        <div class="user-profile">
+            <div class="user-info">
+                <div>Advocate {{ user_name }}</div>
+                <div style="opacity: 0.8;">Reg. No: {{ bar_reg_number }}</div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn" style="background: var(--danger-color);">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h2>Cases Awaiting Auto-Assignment by ACT System</h2>
+            <a href="{{ url_for('advocate_dashboard') }}" class="btn back-btn" style="background: var(--primary-color); color: var(--white);">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        {% if cases %}
+            <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">
+                These cases were not immediately assigned, likely due to a lack of specializing advocates. 
+                The ACT system will attempt assignment on the next run.
+            </p>
+            <div class="case-list">
+                {% for case in cases %}
+                    <div class="case-card">
+                        <div class="case-header">
+                            <div>
+                                <div class="case-title">{{ case.petition_title }}</div>
+                                <div class="case-category">
+                                    {{ case.case_type | default('N/A') }} / {{ case.category | default('General') }}
+                                </div>
+                            </div>
+                            <span class="priority-badge priority-{{ case.priority | lower }}">
+                                {{ case.priority | upper }}
+                            </span>
+                        </div>
+                        
+                        <p style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 1rem;">
+                            {{ case.petition_description[:150] }}{% if case.petition_description|length > 150 %}...{% endif %}
+                        </p>
+
+                        <div class="documents-section" style="margin-top: 1.5rem; border-top: 1px solid #e5e7eb; padding-top: 1rem;">
+                            <span class="detail-label" style="display: block; margin-bottom: 0.5rem; color: var(--primary-color);">
+                                <i class="fas fa-paperclip"></i> Attached Documents ({{ case.document_list|length }})
+                            </span>
+                            {% if case.document_list %}
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                    {% for doc_path in case.document_list %}
+                                        <a href="{{ url_for('download_document', filename=doc_path) }}" 
+                                           target="_blank" 
+                                           class="btn" 
+                                           style="background: #eef2ff; color: var(--primary-color); padding: 0.4rem 0.8rem; font-size: 0.75rem;">
+                                            <i class="fas fa-file-pdf"></i> View File {{ loop.index }}
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span style="font-size: 0.875rem; color: var(--text-secondary);">No documents attached.</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="case-details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Complaint ID:</span>
+<span class="detail-value">{{ case.formatted_complaint_id }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Filed By:</span>
+                                <span class="detail-value">{{ case.first_name }} {{ case.last_name }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Date Filed:</span>
+                                <span class="detail-value">{{ case.date_filed.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Respondent:</span>
+                                <span class="detail-value">{{ case.respondent_name | default('N/A') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="case-actions">
+                            <a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}" class="btn btn-detail">
+                                <i class="fas fa-search"></i> View Case Details
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Unassigned Cases Available</h3>
+                <p>All newly filed complaints have been successfully assigned by the ACT system.</p>
+                <p>Check your main dashboard for your active caseload.</p>
+            </div>
+        {% endif %}
+    </div>
+
+
+{% endblock %}

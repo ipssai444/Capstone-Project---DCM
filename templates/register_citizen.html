@@ -1,0 +1,830 @@
+{% extends 'base.html' %}
+
+{% block title %}Citizen Registration | Digital Complaint System{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+      --color-primary: #2563eb;
+      --color-primary-dark: #1e40af;
+      --color-secondary: #2a9d8f;
+      --color-secondary-dark: #1f7468;
+      --color-accent: #f59e0b;
+      --color-success: #10b981;
+      --color-danger: #ef4444;
+      --color-warning: #f59e0b;
+      --color-bg: #f8fafc;
+      --color-white: #ffffff;
+      --color-gray-50: #f9fafb;
+      --color-gray-100: #f3f4f6;
+      --color-gray-200: #e5e7eb;
+      --color-gray-300: #d1d5db;
+      --color-gray-400: #9ca3af;
+      --color-gray-500: #6b7280;
+      --color-gray-600: #4b5563;
+      --color-gray-700: #374151;
+      --color-gray-800: #1f2937;
+      --color-gray-900: #111827;
+      --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: var(--color-gray-800);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .registration-card {
+      background: var(--color-white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+      color: var(--color-white);
+      padding: 30px;
+      text-align: center;
+      position: relative;
+    }
+
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      opacity: 0.3;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 auto 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-subtitle {
+      font-size: 16px;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 40px;
+    }
+
+    .progress-indicator {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      gap: 10px;
+    }
+
+    .progress-step {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-gray-300);
+      position: relative;
+    }
+
+    .progress-step.active {
+      background: var(--color-primary);
+    }
+
+    .progress-step.completed {
+      background: var(--color-success);
+    }
+
+    .form-section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-gray-800);
+      margin: 0 0 20px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-gray-100);
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background: var(--color-primary);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .form-grid.two-column {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: var(--color-gray-700);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .required-asterisk {
+      color: var(--color-danger);
+      margin-left: 2px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--color-gray-200);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--color-white);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-input.error, .form-select.error, .form-textarea.error {
+      border-color: var(--color-danger);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .password-field {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--color-gray-500);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .password-toggle:hover {
+      color: var(--color-primary);
+    }
+
+    .file-upload {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 2px dashed var(--color-gray-300);
+      border-radius: 8px;
+      background: var(--color-gray-50);
+      color: var(--color-gray-600);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .file-label:hover {
+      border-color: var(--color-primary);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .checkbox-input {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checkbox-label {
+      font-size: 14px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .error-message {
+      color: var(--color-danger);
+      font-size: 13px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .help-text {
+      color: var(--color-gray-500);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid var(--color-gray-200);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      min-width: 120px;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      background: var(--color-gray-100);
+      color: var(--color-gray-700);
+      border: 1px solid var(--color-gray-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-gray-200);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--color-gray-600);
+    }
+
+    .login-link a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: block;
+      font-size: 14px;
+    }
+
+    .alert.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+
+      .card-body {
+        padding: 30px 20px;
+      }
+
+      .form-grid.two-column {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    /* Loading State */
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+
+  <div class="container">
+    <div class="registration-card">
+      <div class="card-header">
+        <div class="header-content">
+          <div class="logo-icon">👤</div>
+          <h1 class="card-title">Citizen Registration</h1>
+          <p class="card-subtitle">Join our digital complaint management platform</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="progress-indicator">
+          <div class="progress-step active"></div>
+          <div class="progress-step"></div>
+          <div class="progress-step"></div>
+        </div>
+
+        
+
+        <form id="registrationForm" method="post" action="/register/citizen" enctype="multipart/form-data">
+
+          <div class="form-section">
+            <h2 class="section-title">Personal Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="salutation" class="form-label">Salutation <span class="required-asterisk">*</span></label>
+                <select id="salutation" name="salutation" class="form-select" required>
+                  <option value="">Select Salutation</option>
+                  <option value="mr">Mr.</option>
+                  <option value="mrs">Mrs.</option>
+                  <option value="ms">Ms.</option>
+                  <option value="dr">Dr.</option>
+                  <option value="prof">Prof.</option>
+                  <option value="others">Others</option>
+                </select>
+                <div class="error-message" id="salutationError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="firstName" class="form-label">First Name <span class="required-asterisk">*</span></label>
+                <input type="text" id="firstName" name="firstName" class="form-input" required 
+                       placeholder="Enter your first name" maxlength="50">
+                <div class="error-message" id="firstNameError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="lastName" class="form-label">Last Name <span class="required-asterisk">*</span></label>
+                <input type="text" id="lastName" name="lastName" class="form-input" required 
+                       placeholder="Enter your last name" maxlength="50">
+                <div class="error-message" id="lastNameError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="dateOfBirth" class="form-label">Date of Birth <span class="required-asterisk">*</span></label>
+                <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-input" required>
+                <div class="error-message" id="dateOfBirthError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="gender" class="form-label">Gender <span class="required-asterisk">*</span></label>
+                <select id="gender" name="gender" class="form-select" required>
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="transgender">Transgender</option>
+                  <option value="other">Prefer not to say</option>
+                </select>
+                <div class="error-message" id="genderError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="occupation" class="form-label">Occupation <span class="required-asterisk">*</span></label>
+                <input type="text" id="occupation" name="occupation" class="form-input" required 
+                       placeholder="Enter your occupation" maxlength="100">
+                <div class="error-message" id="occupationError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="preferredLanguage" class="form-label">Preferred Language <span class="required-asterisk">*</span></label>
+                <select id="preferredLanguage" name="preferredLanguage" class="form-select" required>
+                   <option value="">Select Language</option>
+                   <option value="English">English</option>
+                   <option value="Hindi">Hindi</option>
+                   <option value="Telugu">Telugu</option>
+                   <option value="Tamil">Tamil</option>
+                   <option value="Other">Other</option>
+                </select>
+                <div class="error-message" id="preferredLanguageError"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="section-title">Contact Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="email" class="form-label">Email Address <span class="required-asterisk">*</span></label>
+                <input type="email" id="email" name="email" class="form-input" required 
+                       placeholder="example@email.com" maxlength="100">
+                <div class="help-text">This will be your login email</div>
+                <div class="error-message" id="emailError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="mobileNumber" class="form-label">Mobile Number <span class="required-asterisk">*</span></label>
+                <input type="tel" id="mobileNumber" name="mobileNumber" class="form-input" required 
+                       placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10">
+                <div class="error-message" id="mobileNumberError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="landlineNumber" class="form-label">Landline Number</label>
+                <input type="tel" id="landlineNumber" name="landlineNumber" class="form-input" 
+                       placeholder="Include area code" maxlength="15">
+                <div class="error-message" id="landlineNumberError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="emergencyContact" class="form-label">Emergency Contact <span class="required-asterisk">*</span></label>
+                <input type="tel" id="emergencyContact" name="emergencyContact" class="form-input" required
+                       placeholder="10-digit emergency number" pattern="[0-9]{10}" maxlength="10">
+                <div class="error-message" id="emergencyContactError"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="section-title">Address Information</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="address" class="form-label">Full Address <span class="required-asterisk">*</span></label>
+                <textarea id="address" name="address" class="form-textarea" required 
+                          placeholder="House/Flat No., Street, Locality" maxlength="200"></textarea>
+                <div class="error-message" id="addressError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="state" class="form-label">State <span class="required-asterisk">*</span></label>
+                <select id="state" name="state" class="form-select" required>
+                  <option value="">Select State</option>
+                  <option value="tamil-nadu">Tamil Nadu</option>
+                  <option value="andhra-pradesh">Andhra Pradesh</option>
+                  <option value="karnataka">Karnataka</option>
+                  <option value="kerala">Kerala</option>
+                  <option value="maharashtra">Maharashtra</option>
+                  <option value="delhi">Delhi</option>
+                  <option value="other">Other</option>
+                </select>
+                <div class="error-message" id="stateError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="city" class="form-label">City/District <span class="required-asterisk">*</span></label>
+                <input type="text" id="city" name="city" class="form-input" required 
+                       placeholder="Enter city/district name" maxlength="50">
+                <div class="error-message" id="cityError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="pinCode" class="form-label">PIN Code <span class="required-asterisk">*</span></label>
+                <input type="text" id="pinCode" name="pinCode" class="form-input" required 
+                       placeholder="6-digit PIN code" pattern="[0-9]{6}" maxlength="6">
+                <div class="error-message" id="pinCodeError"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="section-title">Identity Verification</h2>
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="idProofType" class="form-label">ID Proof Type <span class="required-asterisk">*</span></label>
+                <select id="idProofType" name="idProofType" class="form-select" required>
+                  <option value="">Select ID Proof</option>
+                  <option value="aadhaar">Aadhaar Card</option>
+                  <option value="pan">PAN Card</option>
+                  <option value="voter">Voter ID Card</option>
+                  <option value="passport">Passport</option>
+                  <option value="driving-license">Driving License</option>
+                </select>
+                <div class="error-message" id="idProofTypeError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="idProofNumber" class="form-label">ID Proof Number <span class="required-asterisk">*</span></label>
+                <input type="text" id="idProofNumber" name="idProofNumber" class="form-input" required 
+                       placeholder="Enter ID number" maxlength="20">
+                <div class="error-message" id="idProofNumberError"></div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="idProofUpload" class="form-label">Upload ID Proof <span class="required-asterisk">*</span></label>
+                <div class="file-upload">
+                  <input type="file" id="idProofUpload" name="idProofUpload" class="file-input" 
+                         accept=".pdf,.jpg,.jpeg,.png" required>
+                  <label for="idProofUpload" class="file-label">
+                    <span>📄</span>
+                    <span>Choose file or drag here</span>
+                  </label>
+                </div>
+                <div class="help-text">Supported formats: PDF, JPG, PNG (Max 2MB)</div>
+                <div class="error-message" id="idProofUploadError"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="section-title">Account Security</h2>
+            <div class="form-grid two-column">
+              <div class="form-group">
+                <label for="password" class="form-label">Password <span class="required-asterisk">*</span></label>
+                <div class="password-field">
+                  <input type="password" id="password" name="password" class="form-input" required 
+                         placeholder="Create strong password" minlength="8">
+                  <button type="button" class="password-toggle" id="passwordToggle">Show</button>
+                </div>
+                <div class="help-text">Minimum 8 characters with letters, numbers & symbols</div>
+                <div id="passwordStrengthBar" style="height: 4px; border-radius: 2px; background: #e5e7eb; margin-top: 8px; width: 100%; overflow: hidden;">
+                    <div id="passwordStrengthFill" style="height: 100%; width: 0%; transition: all 0.3s ease;"></div>
+                </div>
+                <div style="font-size: 12px; margin-top: 4px;" id="passwordStrengthText"></div>
+                <div class="error-message" id="passwordError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword" class="form-label">Confirm Password <span class="required-asterisk">*</span></label>
+                <div class="password-field">
+                  <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" required 
+                         placeholder="Re-enter password" minlength="8">
+                  <button type="button" class="password-toggle" id="confirmPasswordToggle">Show</button>
+                </div>
+                <div class="error-message" id="confirmPasswordError"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="checkbox-group">
+              <input type="checkbox" id="agreeTerms" name="agreeTerms" class="checkbox-input" required>
+              <label for="agreeTerms" class="checkbox-label">
+                I agree to the <a href="#" target="_blank">Terms and Conditions</a> and 
+                <a href="#" target="_blank">Privacy Policy</a> of the Digital Complaint Management System 
+                <span class="required-asterisk">*</span>
+              </label>
+            </div>
+            <div class="error-message" id="agreeTermsError"></div>
+          </div>
+
+          <div class="form-actions">
+            <a href="/login" class="btn btn-secondary">← Back to Login</a>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              Register Account
+            </button>
+          </div>
+        </form>
+
+        <div class="login-link">
+          Already have an account? <a href="/login">Sign in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Form elements and validation
+    const form = document.getElementById('registrationForm');
+    const alertMessage = document.getElementById('alertMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    const passwordToggle = document.getElementById('passwordToggle');
+    const confirmPasswordToggle = document.getElementById('confirmPasswordToggle');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+
+    // Password visibility toggles
+    passwordToggle.addEventListener('click', () => togglePassword(password, passwordToggle));
+    confirmPasswordToggle.addEventListener('click', () => togglePassword(confirmPassword, confirmPasswordToggle));
+
+    function togglePassword(input, button) {
+      const isVisible = input.type === 'text';
+      input.type = isVisible ? 'password' : 'text';
+      button.textContent = isVisible ? 'Show' : 'Hide';
+    }
+
+    // File upload handling
+    const fileInput = document.getElementById('idProofUpload');
+    const fileLabel = document.querySelector('[for="idProofUpload"]');
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+          alert('File size must be less than 2MB');
+          fileInput.value = '';
+          return;
+        }
+        fileLabel.innerHTML = `<span>✅</span><span>${file.name}</span>`;
+      }
+    });
+
+    // Real-Time Email Validation
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+    const submitBtnEl = document.getElementById('submitBtn');
+    let emailTimeout;
+
+    emailInput.addEventListener('input', function() {
+        clearTimeout(emailTimeout);
+        const email = this.value;
+        emailError.style.display = 'none';
+        
+        if(email.length > 5 && email.includes('@')) {
+            emailTimeout = setTimeout(() => {
+                fetch('/api/check-user', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({field: 'email', value: email})
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if(data.available === false) {
+                        emailError.textContent = '❌ This email is already registered. Please login instead.';
+                        emailError.style.color = '#dc2626';
+                        emailError.style.display = 'block';
+                        emailInput.classList.add('error');
+                        submitBtnEl.disabled = true;
+                    } else if (data.available === true) {
+                        emailError.textContent = '✅ Email is available';
+                        emailError.style.color = '#10b981';
+                        emailError.style.display = 'block';
+                        emailInput.classList.remove('error');
+                        submitBtnEl.disabled = false;
+                    }
+                });
+            }, 600);
+        }
+    });
+
+    // Password Strength Meter
+    const passInput = document.getElementById('password');
+    const strengthFill = document.getElementById('passwordStrengthFill');
+    const strengthText = document.getElementById('passwordStrengthText');
+
+    passInput.addEventListener('input', function() {
+        const val = this.value;
+        let strength = 0;
+        
+        if(val.length >= 8) strength += 1;
+        if(val.match(/[a-z]+/)) strength += 1;
+        if(val.match(/[A-Z]+/)) strength += 1;
+        if(val.match(/[0-9]+/)) strength += 1;
+        if(val.match(/[$@#&!]+/)) strength += 1;
+
+        if (val.length === 0) {
+            strengthFill.style.width = '0%';
+            strengthText.textContent = '';
+        } else if (strength <= 2) {
+            strengthFill.style.width = '33%';
+            strengthFill.style.background = '#ef4444'; // red
+            strengthText.textContent = 'Weak';
+            strengthText.style.color = '#ef4444';
+        } else if (strength === 3 || strength === 4) {
+            strengthFill.style.width = '66%';
+            strengthFill.style.background = '#f59e0b'; // yellow
+            strengthText.textContent = 'Medium';
+            strengthText.style.color = '#f59e0b';
+        } else {
+            strengthFill.style.width = '100%';
+            strengthFill.style.background = '#10b981'; // green
+            strengthText.textContent = 'Strong';
+            strengthText.style.color = '#10b981';
+        }
+    });
+
+    // Auto-focus on first field
+    document.getElementById('salutation').focus();
+  </script>
+
+{% endblock %}

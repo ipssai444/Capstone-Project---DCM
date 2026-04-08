@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Digital Complaint System - Home{% endblock %}
+
+{% block styles %}
+<style>
+  :root {
+    --color-primary: #1e3a8a;
+    --color-primary-dark: #1e293b;
+    --color-secondary: #3b82f6;
+    --color-accent: #f59e0b;
+    --color-bg: #f8fafc;
+    --color-text: #1f2937;
+    --color-text-muted: #6b7280;
+    --color-white: #fff;
+    --color-border: #e5e7eb;
+    --color-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --color-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  .container { width: 90%; max-width: 1200px; margin: auto; }
+
+  header {
+    background-color: var(--color-white);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .nav-container {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 0;
+  }
+
+  .logo {
+    font-size: 1.6rem; font-weight: 700; color: var(--color-primary-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  nav ul { list-style: none; display: flex; gap: 20px; }
+
+  nav ul li a {
+    font-weight: 600; font-size: 0.95rem; padding: 8px 12px;
+    border-radius: 6px; color: var(--color-text); transition: 0.3s;
+    text-decoration: none;
+  }
+
+  .nav-button {
+    background-color: var(--color-primary);
+    color: white !important; padding: 8px 16px;
+    border-radius: 6px; box-shadow: var(--color-shadow-md);
+  }
+
+  main { flex-grow: 1; }
+
+  .hero {
+    padding: 80px 0;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: var(--color-white);
+    text-align: center;
+  }
+
+  .hero-content h1 {
+    font-size: 3rem; font-weight: 800; margin-bottom: 20px;
+  }
+
+  .hero-content p {
+    font-size: 1.25rem; margin-bottom: 35px;
+  }
+
+  .btn-group { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+  .btn {
+    background-color: white;
+    color: var(--color-primary);
+    font-weight: 700; padding: 14px 28px;
+    border-radius: 8px; font-size: 1rem;
+    border: none; transition: 0.25s; min-width: 180px;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary-inverted {
+    background-color: var(--color-accent);
+    color: white;
+  }
+
+  .track-container {
+    max-width: 600px;
+    margin: 40px auto 0 auto;
+    padding: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+  }
+
+  .track-container form {
+    display: flex;
+    gap: 10px;
+  }
+
+  .track-container input {
+    flex-grow: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+  }
+
+  .features-section { padding: 60px 0; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+    gap: 30px;
+    margin-top: 30px;
+  }
+
+  .feature-card {
+    background: white; padding: 30px; border-radius: 12px;
+    box-shadow: var(--color-shadow-md);
+    text-align: center;
+    border: 1px solid var(--color-border);
+    transition: 0.3s;
+  }
+
+  footer {
+    background: var(--color-primary-dark);
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+  }
+  footer a {
+    color: var(--color-secondary);
+    text-decoration: none;
+  }
+</style>
+{% endblock %}
+
+{% block nav %}
+<header>
+  <div class="container nav-container">
+    <div class="logo"><i class="fas fa-balance-scale"></i> DCS</div>
+    <nav>
+      <ul>
+        <li><a href="{{ url_for('login') }}" class="nav-button">Login / Sign In</a></li>
+        <li><a href="{{ url_for('register_citizen') }}">Register Citizen</a></li>
+        <li><a href="{{ url_for('register_advocate') }}">Register Advocate</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main>
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>Digital Case & Complaint Management System</h1>
+
+      <p>Effortlessly file complaints online, track real-time status updates, and collaborate with legal professionals.</p>
+
+      <div class="btn-group">
+        <a href="{{ url_for('login') }}" class="btn btn-primary-inverted"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="{{ url_for('register_citizen') }}" class="btn"><i class="fas fa-user-plus"></i> Citizen Register</a>
+        <a href="{{ url_for('register_advocate') }}" class="btn"><i class="fas fa-gavel"></i> Advocate Register</a>
+      </div>
+    </div>
+
+    <!-- Tracking Box -->
+    <div class="track-container">
+      <form method="GET" action="/track" onsubmit="return handlePublicTrack(this);">
+        <input type="text" id="trackingIdInput" name="id" placeholder="Enter Full Case Number (e.g., FAM/2025/00014)" required>
+        <button type="submit" class="btn btn-primary-inverted"><i class="fas fa-search"></i> Track Case</button>
+      </form>
+    </div>
+
+  </section>
+
+  <section class="features-section">
+    <div class="container">
+      <h2 style="text-align: center; font-size: 2rem; margin-bottom: 2rem;">Key Features</h2>
+
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <i class="fas fa-file-alt feature-icon" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 15px;"></i>
+          <h3>Easy Filing</h3>
+          <p>Submit complaints with digital evidence.</p>
+        </div>
+
+        <div class="feature-card">
+          <i class="fas fa-search-location feature-icon" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 15px;"></i>
+          <h3>Real-Time Tracking</h3>
+          <p>Track complaint progress instantly.</p>
+        </div>
+
+        <div class="feature-card">
+          <i class="fas fa-briefcase feature-icon" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 15px;"></i>
+          <h3>Advocate Assignment</h3>
+          <p>Registered lawyers can accept cases.</p>
+        </div>
+
+        <div class="feature-card">
+          <i class="fas fa-shield-alt feature-icon" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 15px;"></i>
+          <h3>Secure Access</h3>
+          <p>Role-based and encrypted platform.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block footer %}
+<footer>
+  <div class="container">
+    © 2025 Digital Complaint Management System |
+    Contact: support@digitalcomplaintsys.com |
+    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handlePublicTrack(form) {
+    const id = document.getElementById('trackingIdInput').value;
+    if (id) {
+        // Sends the full string, including slashes, to the /track/ route
+        window.location.href = `/track/${id}`; 
+    }
+    return false; 
+}
+</script>
+{% endblock %}

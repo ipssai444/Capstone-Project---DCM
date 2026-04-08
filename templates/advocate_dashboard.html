@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advocate Dashboard - Digital Case Management System</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .gov-emblem {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-subtitle {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        /* NOTIFICATION WIDGET STYLES (Kept from previous steps) */
+        .notification-widget {
+            position: relative;
+        }
+        
+        .notification-bell {
+            position: relative;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+            color: white; 
+        }
+
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0.2rem;
+            right: 0.2rem;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .notification-badge.hidden {
+            display: none !important;
+        }
+
+        .notification-panel {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 60px; 
+            right: 0; 
+            width: 360px;
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1100;
+        }
+        .notification-header {
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+            background-color: var(--white);
+        }
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-item a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .notification-item.unread {
+            background-color: #eef2ff; /* Highlight unread item */
+            font-weight: 500;
+            border-left: 4px solid var(--secondary-color);
+            padding-left: calc(1rem - 4px);
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon.primary { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); }
+        .card-icon.success { background: linear-gradient(135deg, #10b981, #34d399); }
+        .card-icon.warning { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .card-icon.danger { background: linear-gradient(135deg, #ef4444, #f87171); }
+        .card-icon.purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .card-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .trend-up { color: var(--success-color); }
+        .trend-down { color: var(--danger-color); }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--secondary-color);
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* NEW TASK WIDGETS LAYOUT */
+        .task-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two columns for Urgent and Hearings */
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Recent Activity & Case List */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Make this one column wide now */
+            gap: 2rem;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .view-all-btn {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .view-all-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* Case Table */
+        .case-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .case-table th,
+        .case-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .case-table th {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .case-table td {
+            font-size: 0.875rem;
+        }
+
+        .status-badge {
+            background-color: #6b7280; /* Fallback */
+            display: inline-block;
+            white-space: nowrap;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: #dcfce7; color: #15803d; }
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-closed { background: #f3f4f6; color: #6b7280; }
+        .status-urgent { background: var(--danger-color); color: var(--white); }
+        .status-high { background: #f87171; color: var(--white); }
+
+        .case-id {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        /* Task List Styling */
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed var(--gray-200);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-detail {
+            flex-grow: 1;
+            font-size: 0.9rem;
+        }
+
+        .task-detail a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .task-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .task-icon {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        .empty-task {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gov-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .gov-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .gov-links a:hover {
+            color: white;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .user-profile {
+                justify-content: center;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .task-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gov-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="gov-emblem">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div>
+                    <h1 class="header-title">Digital Case Management System</h1>
+                    <p class="header-subtitle">Advocate Dashboard - Ministry of Law & Justice, Government of India</p>
+                </div>
+            </div>
+            <div class="user-profile">
+                <div class="notification-widget">
+                    <div class="notification-bell" onclick="toggleNotificationPanel(event)">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge hidden" id="notificationCountAdv">0</span>
+                    </div>
+                    
+                    <div class="notification-panel" id="notificationPanelAdv">
+                        <div class="notification-header">Notifications (<span id="panelCountAdv">0</span> Unread)</div>
+                        <div id="notificationListAdv">
+                            <div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-style: italic;">No unread notifications.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <p class="user-name">Advocate {{ user_name }}</p>
+                    <p class="user-role">Bar Council Registration: {{ bar_reg_number }}</p>
+                </div>
+                <a href="/logout" class="logout-btn" style="
+        background: #ef4444; 
+        color: white; 
+        padding: 8px 18px; 
+        border-radius: 6px; 
+        font-weight: 600; 
+        text-decoration: none;
+        margin-left: 18px;
+        transition: background 0.3s;
+    ">Logout</a>
+</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-bottom: 1rem;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" style="padding: 1rem; border-radius: 8px; background: #e0f2f1; color: var(--text-primary);">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-grid">
+            
+            <div class="dashboard-card">
+                <div class="card-icon primary">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="card-value">{{ counts.active_cases }}</div>
+                <div class="card-label">Active Cases</div>
+                <div class="card-subtitle">Assigned to your practice</div>
+                <div class="card-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    +3 this month
+                </div>
+            </div>
+
+            <div class="dashboard-card" style="border-left: 6px solid var(--warning-color);">
+                <div class="card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="card-value">{{ counts.pending_hearings }}</div>
+                <div class="card-label">Pending Hearings</div>
+                <div class="card-subtitle">Due in the next 7 days</div>
+                <div class="card-trend trend-down">
+                    <i class="fas fa-calendar-alt"></i>
+                    Review ASAP
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="card-value">{{ counts.resolved_cases }}</div>
+                <div class="card-label">Cases Resolved</div>
+                <div class="card-subtitle">This quarter</div>
+                <div class="card-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    +5 this month
+                </div>
+            </div>
+
+            <div class="dashboard-card" style="border-left: 6px solid var(--danger-color);">
+                <div class="card-icon danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="card-value">{{ urgent_cases|length }}</div>
+                <div class="card-label">Urgent Priority Cases</div>
+                <div class="card-subtitle">Requires immediate attention</div>
+                <div class="card-trend trend-down" style="color: var(--danger-color);">
+                    <i class="fas fa-fire"></i>
+                    High Risk Alert
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon purple">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-value">{{ counts.total_clients }}</div>
+                <div class="card-label">Total Clients</div>
+                <div class="card-subtitle">Under legal representation</div>
+                <div class="card-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    +2 new clients
+                </div>
+            </div>
+
+            
+        </div>
+
+        <!-- NEW: TASK MANAGEMENT SECTION (Urgent Cases & Upcoming Hearings) -->
+        <div class="task-grid">
+            
+            <!-- URGENT CASES LIST -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title" style="color: var(--danger-color);">
+                        <i class="fas fa-exclamation-circle"></i>
+                        URGENT ACTION LIST
+                    </h3>
+                    <span class="status-badge status-urgent">{{ urgent_cases|length }} Cases</span>
+                </div>
+                
+                <ul class="task-list">
+                    {% for case in urgent_cases %}
+                    <li class="task-item">
+                        <div class="task-icon" style="color: var(--danger-color);"><i class="fas fa-gavel"></i></div>
+                        <div class="task-detail">
+                            <a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}">
+                                {{ case.petition_title }}
+                            </a>
+                            <div class="task-meta">
+                                <!-- FIX: Removed Markdown symbols -->
+                                <strong>{{ case.priority|upper }}</strong> - Filed: {{ case.date_filed.strftime('%b %d, %Y') }}
+                            </div>
+                        </div>
+                    </li>
+                    {% else %}
+                    <div class="empty-task">
+                        <i class="fas fa-check-double" style="color: var(--success-color);"></i> Great job! No urgent cases currently pending.
+                    </div>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- UPCOMING HEARINGS LIST -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title" style="color: var(--warning-color);">
+                        <i class="fas fa-calendar-alt"></i>
+                        UPCOMING HEARINGS (Next 7 Days)
+                    </h3>
+                    <span class="status-badge status-pending">{{ upcoming_hearings|length }} Events</span>
+                </div>
+                
+                <ul class="task-list">
+                    {% for case in upcoming_hearings %}
+                    <li class="task-item">
+                        <div class="task-icon" style="color: var(--warning-color);"><i class="fas fa-clock"></i></div>
+                        <div class="task-detail">
+                            <a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}">
+                                {{ case.petition_title }}
+                            </a>
+                            <div class="task-meta">
+                                <!-- FIX: Removed Markdown symbols and replaced • with - -->
+                                <strong>DUE:</strong> {{ case.next_hearing_date.strftime('%A, %b %d') }} - Priority: {{ case.priority|title }}
+                            </div>
+                        </div>
+                    </li>
+                    {% else %}
+                    <div class="empty-task">
+                        <i class="fas fa-calendar-check" style="color: var(--primary-color);"></i> No hearings scheduled in the next week.
+                    </div>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+        <!-- END NEW TASK MANAGEMENT SECTION -->
+
+        <div class="quick-actions">
+            <h3>
+                <i class="fas fa-bolt"></i>
+                Quick Actions
+            </h3>
+            <div class="action-grid">
+                <a href="{{ url_for('advocate_new_cases') }}" class="action-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    Awaiting Assignment (Auto-Triage)
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-file-upload"></i>
+                    Upload Documents
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-calendar-plus"></i>
+                    Schedule Hearing
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-edit"></i>
+                    Update Case Status
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-envelope"></i>
+                    Client Communication
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Generate Bill
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-signature"></i>
+                    E-Signature Request
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-download"></i>
+                    Court Orders
+                </a>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-section" style="grid-column: 1 / -1;">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-briefcase"></i>
+                        Recent Case Assignments
+                    </h3>
+                    <a href="{{ url_for('advocate_caseload') }}" class="view-all-btn">View All Cases →</a>
+                </div>
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Client</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Next Hearing</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        {% for case in active_cases %}
+                        <tr>
+                            <td><a href="{{ url_for('advocate_case_detail', complaint_id=case.complaint_id) }}" class="case-id">{{ case.formatted_complaint_id }}</a></td>
+                            <td>{{ case.first_name }} {{ case.last_name }}</td>
+                            <td>{{ case.category }}</td>
+                            <td><span class="status-badge status-active">{{ case.status }}</span></td>
+                            <td>
+                                {% if case.next_hearing_date %}
+                                    {{ case.next_hearing_date.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-secondary);">
+                                No cases currently assigned to you. Cases are assigned automatically upon citizen submission.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="gov-links">
+                <a href="#">Ministry of Law & Justice</a>
+                <a href="#">Department of Legal Affairs</a>
+                <a href="#">e-Courts Services</a>
+                <a href="#">NALSA Portal</a>
+                <a href="#">Bar Council of India</a>
+                <a href="#">Supreme Court of India</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Help & Support</a>
+            </div>
+            <p>&copy; 2024 Digital Case Management System - Government of India. All rights reserved.</p>
+            <p>Designed, hosted and maintained by National Informatics Centre (NIC)</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- NOTIFICATION JAVASCRIPT START (ADVOCATE VERSION) ---
+        const notificationPanelAdv = document.getElementById('notificationPanelAdv');
+        const notificationCountAdv = document.getElementById('notificationCountAdv');
+        const notificationListAdv = document.getElementById('notificationListAdv');
+        const panelCountAdv = document.getElementById('panelCountAdv');
+
+        window.toggleNotificationPanel = function(event) {
+        if (event && event.stopPropagation) { event.stopPropagation(); }
+            if (notificationPanelAdv.style.display === 'block') {
+                notificationPanelAdv.style.display = 'none';
+            } else {
+                fetchNotifications(true); 
+                notificationPanelAdv.style.display = 'block';
+            }
+        }
+        
+        // Close panel when clicking outside
+        document.addEventListener('click', (event) => {
+            const widget = document.querySelector('.notification-widget');
+            const bell = document.querySelector('.notification-bell');
+            if (widget && !widget.contains(event.target) && !bell.contains(event.target) && notificationPanelAdv.style.display === 'block') {
+                notificationPanelAdv.style.display = 'none';
+            }
+        });
+
+        window.markAsRead = async function(notificationId, link) {
+            try {
+                // Optimistically update the UI
+                const item = link.closest('.notification-item');
+                if (item) {
+                    item.classList.remove('unread');
+                    item.style.borderLeft = 'none';
+                }
+
+                const response = await fetch(`/notifications/mark-read/${notificationId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+
+                if (response.ok) {
+                    // Decrement the count after successful mark-read
+                    let currentCount = parseInt(notificationCountAdv.textContent || 0);
+                    if (currentCount > 0) {
+                        currentCount--;
+                        notificationCountAdv.textContent = currentCount;
+                        panelCountAdv.textContent = currentCount;
+                        if (currentCount === 0) {
+                            notificationCountAdv.classList.add('hidden');
+                        }
+                    }
+                } else {
+                    console.error("Failed to mark notification as read.");
+                    // Revert UI if fetch failed
+                    if (item) item.classList.add('unread');
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+
+        async function fetchNotifications(updatePanel = false) {
+            let retries = 0;
+            const maxRetries = 3;
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetch('/notifications');
+                    if (response.status === 401) return; 
+
+                    const notifications = await response.json();
+                    const unreadCount = notifications.length;
+
+                    notificationCountAdv.textContent = unreadCount;
+                    panelCountAdv.textContent = unreadCount;
+
+                    if (unreadCount > 0) {
+                        notificationCountAdv.classList.remove('hidden');
+                    } else {
+                        notificationCountAdv.classList.add('hidden');
+                    }
+
+                    if (updatePanel) {
+                        renderNotifications(notifications);
+                    }
+                    return; 
+                } catch (error) {
+                    retries++;
+                    const delay = Math.pow(2, retries) * 1000; 
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            console.error('Failed to fetch notifications after multiple retries.');
+        }
+
+        function renderNotifications(notifications) {
+            notificationListAdv.innerHTML = ''; 
+            
+            if (notifications.length === 0) {
+                notificationListAdv.innerHTML = '<div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-style: italic;">No unread notifications.</div>';
+                return;
+            }
+
+            notifications.forEach(n => {
+                const item = document.createElement('div');
+                item.className = `notification-item unread`;
+                
+                // Advocate notifications link to the case detail page
+                let navUrl = n.complaint_id ? `/advocate/case-detail/${n.complaint_id}` : '#';
+                
+                // Format date for display
+                const date = new Date(n.created_at);
+                const dateString = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                // Build the link and mark-read call, preventing panel toggle on click
+                item.innerHTML = `
+                    <a href="${navUrl}" onclick="markAsRead(${n.notification_id}, this); event.stopPropagation(); window.location.href='${navUrl}'">
+                        <p style="margin-bottom: 0.25rem;">${n.message}</p>
+                        <small style="color: var(--text-secondary); opacity: 0.7);">
+                            <i class="fas fa-calendar-alt"></i> ${dateString}
+                        </small>
+                    </a>
+                `;
+                notificationListAdv.appendChild(item);
+            });
+        }
+
+        // Initialize on load and set up periodic refresh
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchNotifications(false); 
+            setInterval(() => fetchNotifications(false), 30000); // Check every 30 seconds
+        });
+        // --- NOTIFICATION JAVASCRIPT END ---
+
+
+        // Add click handlers for dashboard cards
+        document.querySelectorAll('.dashboard-card').forEach(card => {
+            card.addEventListener('click', function() {
+                console.log('Dashboard card clicked:', this.querySelector('.card-label').textContent);
+                // Here you would typically navigate to the relevant section
+            });
+        });
+
+        // Add click handlers for action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // e.preventDefault(); 
+                console.log('Action clicked:', this.textContent.trim());
+            });
+        });
+
+        // Auto-refresh case data every 5 minutes
+        setInterval(function() {
+            console.log('Refreshing dashboard data...');
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>

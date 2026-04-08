@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Registration Successful | E-Courts Services{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+      --color-primary: #1e3a8a; /* Deep blue similar to e-courts */
+      --color-success: #10b981; 
+      --color-success-bg: #d1fae5;
+      --color-bg: #f3f4f6;
+      --color-white: #ffffff;
+      --color-text: #1f2937;
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+        background-color: var(--color-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .success-modal {
+        background: var(--color-white);
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 550px;
+        text-align: center;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+    }
+
+    .success-header {
+        padding: 30px 20px 10px;
+        position: relative;
+    }
+
+    .checkmark-wrapper {
+        width: 80px;
+        height: 80px;
+        background-color: var(--color-success);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+        animation: scaleIn 0.5s ease-out forwards;
+    }
+
+    .checkmark {
+        color: white;
+        font-size: 40px;
+        line-height: 1;
+    }
+
+    @keyframes scaleIn {
+        0% { transform: scale(0); }
+        80% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .success-body {
+        padding: 0 30px 30px;
+    }
+
+    .alert-box {
+        background-color: var(--color-success-bg);
+        border: 1px solid #a7f3d0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .alert-text {
+        color: #065f46;
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    .unique-code {
+        font-weight: 700;
+        color: #047857;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-login {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 12px 30px;
+        background-color: var(--color-primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: background-color 0.2s;
+    }
+
+    .btn-login:hover {
+        background-color: #172554;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-modal">
+    <div class="success-header">
+        <div class="checkmark-wrapper">
+            <span class="checkmark">✓</span>
+        </div>
+    </div>
+    
+    <div class="success-body">
+        <div class="alert-box">
+            <p class="alert-text">
+                You have successfully registered
+                <br>
+                Your unique registration code is <span class="unique-code">{{ unique_id }}</span>
+                <br>
+                You can login using Mobile Number, eMail ID or Unique Code.
+            </p>
+        </div>
+        
+        <a href="{{ url_for('login') }}" class="btn-login">Proceed to Login</a>
+    </div>
+</div>
+
+<!-- Clear session logic on load -->
+<script>
+    // Optionally automatically redirect after some seconds
+    // setTimeout(() => { window.location.href = "{{ url_for('login') }}"; }, 10000);
+</script>
+{% endblock %}

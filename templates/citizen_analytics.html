@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Citizen Analytics | Digital Complaint System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --primary-light: #3b82f6;
+      --secondary: #10b981;
+      --secondary-dark: #047857;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --danger: #dc2626;
+      --danger-light: #ef4444;
+      --warning: #fbbf24;
+      --background: #f8fafc;
+      --surface: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border: #e2e8f0;
+      --sidebar-width: 280px;
+      --header-height: 70px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--background); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+    
+    /* Header layout */
+    header { background-color: var(--primary); color: white; height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 50; }
+    header .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 12px; letter-spacing: -0.5px; }
+    header .user-info { display: flex; align-items: center; gap: 20px; }
+    header .user-info .profile { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.1); padding: 6px 16px 6px 6px; border-radius: 50px; }
+    header .user-info .profile .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; border: 2px solid rgba(255,255,255,0.8); }
+    header .user-info .profile .name { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; }
+    header .user-info .profile .name span { font-size: 11px; opacity: 0.8; font-weight: 400; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Dashboard Layout */
+    .dashboard-wrapper { display: flex; min-height: calc(100vh - var(--header-height)); }
+
+    /* Sidebar Layout */
+    .sidebar { width: var(--sidebar-width); background-color: var(--surface); border-right: 1px solid var(--border); padding: 24px 0; display: flex; flex-direction: column; overflow-y: auto; }
+    .sidebar ul { list-style: none; display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+    .sidebar ul li a { display: flex; align-items: center; gap: 16px; padding: 14px 20px; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-md); font-weight: 500; font-size: 15px; transition: var(--transition); }
+    .sidebar ul li a:hover { background-color: rgba(37, 99, 235, 0.05); color: var(--primary); transform: translateX(4px); }
+    .sidebar ul li a i { font-size: 18px; width: 24px; text-align: center; opacity: 0.8; transition: var(--transition); }
+    .sidebar ul li a:hover i { opacity: 1; color: var(--primary); }
+    .sidebar ul li a.active { background-color: var(--primary); color: white; box-shadow: var(--shadow-md); }
+    .sidebar ul li a.active i { color: white; opacity: 1; }
+
+    /* Main Content */
+    .main-content { flex: 1; padding: 40px; background: #f1f5f9; overflow-y: auto; }
+    
+    .page-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .page-title { font-size: 28px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
+    .page-subtitle { color: #64748b; font-size: 15px; font-weight: 500; margin-top: 5px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 20px; transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+    .kpi-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(37, 99, 235, 0.2); }
+    .kpi-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+    .kpi-content { display: flex; flex-direction: column; }
+    .kpi-title { color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; color: var(--text-primary); line-height: 1; }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .chart-container { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-sm); }
+    .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .chart-title { font-size: 18px; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 10px; }
+    .chart-canvas-wrapper { position: relative; height: 350px; width: 100%; }
+
+    /* Shimmer Loader */
+    .shimmer { animation: shimmer 2s infinite linear; background: linear-gradient(to right, #f6f7f8 4%, #edeef1 25%, #f6f7f8 36%); background-size: 1000px 100%; }
+    @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <i class="fas fa-balance-scale"></i> Digital Complaint System
+    </div>
+    <div class="user-info">
+      <div class="profile">
+        <!-- Generates initials for avatar -->
+        <div class="avatar" id="headerAvatar">C</div>
+        <div class="name">Citizen <span>Portal</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard Layout -->
+  <div class="dashboard-wrapper">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <ul>
+        <li><a href="/dashboard/citizen"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="/file-complaint"><i class="fas fa-file-alt"></i> File New Complaint</a></li>
+        <li><a href="/dashboard/citizen"><i class="fas fa-search"></i> Track Complaint</a></li>
+        <li><a href="/dashboard/citizen"><i class="fas fa-star"></i> Feedback & Ratings</a></li>
+        <li><a href="/citizen/analytics" class="active"><i class="fas fa-chart-bar"></i> My Analytics</a></li>
+        <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-chart-pie" style="color: var(--primary);"></i> Case Data & Intelligence</h1>
+                <p class="page-subtitle">Real-time dynamic visualization of your legal portfolio and operational statuses.</p>
+            </div>
+            <button onclick="fetchCitizenAnalytics()" style="background: white; border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-secondary); box-shadow: var(--shadow-sm); transition: all 0.2s;">
+                <i class="fas fa-sync-alt" id="syncIcon"></i> Refresh
+            </button>
+        </div>
+
+        <!-- KPI Framework -->
+        <div class="kpi-grid">
+            <div class="kpi-card shimmer" id="lifetimeCard">
+                <div class="kpi-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);"><i class="fas fa-folder-open"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-title">Lifetime Cases</span>
+                    <span class="kpi-value" id="metricTotalCases">-</span>
+                </div>
+            </div>
+            <div class="kpi-card shimmer" id="resolvedCard">
+                <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary);"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-title">Resolved Success</span>
+                    <span class="kpi-value" id="metricResolvedCases">-</span>
+                </div>
+            </div>
+            <div class="kpi-card shimmer" id="pendingCard">
+                <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent);"><i class="fas fa-hourglass-half"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-title">Action Required</span>
+                    <span class="kpi-value" id="metricPendingCases">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <!-- Status Distribution Matrix Node -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title"><i class="fas fa-chart-line" style="color: var(--primary-light);"></i> Operational Status</div>
+                </div>
+                <div class="chart-canvas-wrapper shimmer" id="statusWrapper">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Categories Bar Graph Node -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title"><i class="fas fa-layer-group" style="color: var(--primary-light);"></i> Department Categorization</div>
+                </div>
+                <div class="chart-canvas-wrapper shimmer" id="categoryWrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </main>
+  </div>
+
+<script>
+    let statusChartInstance = null;
+    let categoryChartInstance = null;
+
+    // Trigger API fetch immediately
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchCitizenAnalytics();
+    });
+
+    async function fetchCitizenAnalytics() {
+        const syncIcon = document.getElementById('syncIcon');
+        if (syncIcon) {
+            syncIcon.classList.add('fa-spin');
+        }
+
+        try {
+            const response = await fetch('/api/citizen/analytics');
+            const data = await response.json();
+            
+            if (data.success) {
+                // Remove Shimmer Loaders
+                document.querySelectorAll('.shimmer').forEach(el => el.classList.remove('shimmer'));
+
+                // Animated counting
+                animateValue('metricTotalCases', 0, data.total_complaints || 0, 1000);
+                animateValue('metricResolvedCases', 0, data.status_distribution['Resolved'] || 0, 1000);
+                
+                let pendingTotal = 0;
+                ['Pending', 'In Progress', 'In Review', 'Overdue'].forEach(s => {
+                    if (data.status_distribution[s]) pendingTotal += data.status_distribution[s];
+                });
+                animateValue('metricPendingCases', 0, pendingTotal, 1000);
+
+                renderStatusChart(data.status_distribution);
+                renderCategoryChart(data.category_distribution);
+            }
+        } catch (error) {
+            console.error("Analytics Dashboard System Error:", error);
+        } finally {
+            if(syncIcon) {
+                setTimeout(() => syncIcon.classList.remove('fa-spin'), 500);
+            }
+        }
+    }
+
+    function animateValue(id, start, end, duration) {
+        if (start === end) {
+            const el = document.getElementById(id);
+            if(el) el.innerHTML = end;
+            return;
+        }
+        let range = end - start;
+        let current = start;
+        let increment = end > start ? 1 : -1;
+        let stepTime = Math.abs(Math.floor(duration / range));
+        if (stepTime < 10) stepTime = 10;
+        let obj = document.getElementById(id);
+        if(!obj) return;
+        let timer = setInterval(function() {
+            current += increment;
+            obj.innerHTML = current;
+            if (current == end) clearInterval(timer);
+        }, stepTime);
+    }
+
+    function renderStatusChart(statusData) {
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        if(statusChartInstance) statusChartInstance.destroy();
+
+        if (Object.keys(statusData).length === 0) {
+            // Empy State handled gracefully
+            return; 
+        }
+
+        const labels = Object.keys(statusData);
+        const values = Object.values(statusData);
+
+        // Premium Vibrant Colors
+// Premium Distinct Colors Palette
+        const palette = [
+            {base: '#3b82f6', hover: '#2563eb'}, // Blue
+            {base: '#f59e0b', hover: '#d97706'}, // Amber
+            {base: '#10b981', hover: '#059669'}, // Emerald
+            {base: '#8b5cf6', hover: '#7c3aed'}, // Violet
+            {base: '#ec4899', hover: '#db2777'}, // Pink
+            {base: '#06b6d4', hover: '#0891b2'}, // Cyan
+            {base: '#ef4444', hover: '#b91c1c'}, // Red
+            {base: '#f97316', hover: '#ea580c'}  // Orange
+        ];
+
+        const rawColors = labels.map((label, index) => {
+            let l = label.toLowerCase();
+            // Specific overrides for critical statuses
+            if (l.includes('resolve') || l.includes('close') || l.includes('success')) return {base: '#10b981', hover: '#059669'};
+            if (l.includes('overdue') || l.includes('reject')) return {base: '#ef4444', hover: '#b91c1c'};
+            if (l.includes('pending') || l.includes('awaiting')) return {base: '#f59e0b', hover: '#d97706'};
+            
+            // For anything else (like 'Assigned'), dynamically pull a vibrant distinct color
+            return palette[index % palette.length];
+        });
+
+        statusChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: rawColors.map(c => c.base),
+                    hoverBackgroundColor: rawColors.map(c => c.hover),
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: 20 },
+                animation: { animateScale: true, animateRotate: true, duration: 1800, easing: 'easeOutBounce' },
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, font: { family: 'Inter', size: 13, weight: '500' } } },
+                    tooltip: { backgroundColor: '#1e293b', titleFont: { size: 14, family: 'Inter' }, bodyFont: { size: 14, family: 'Inter' }, padding: 12, cornerRadius: 8, displayColors: true }
+                },
+                cutout: '72%'
+            }
+        });
+    }
+
+    function renderCategoryChart(catData) {
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        if(categoryChartInstance) categoryChartInstance.destroy();
+
+        const labels = Object.keys(catData);
+        const values = Object.values(catData);
+
+        // Beautiful Dynamic Gradient for bars
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, '#3b82f6'); // Blue 500
+        gradient.addColorStop(1, '#8b5cf6'); // Violet 500
+        
+        let hoverGradient = ctx.createLinearGradient(0, 0, 0, 400);
+        hoverGradient.addColorStop(0, '#2563eb'); 
+        hoverGradient.addColorStop(1, '#7c3aed'); 
+
+        categoryChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: ' Complaints Filled ',
+                    data: values,
+                    backgroundColor: gradient,
+                    hoverBackgroundColor: hoverGradient,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barThickness: Math.min(45, (100 / labels.length))
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1800, easing: 'easeOutElastic' },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#1e293b', padding: 14, cornerRadius: 8, titleFont: {family: 'Inter'}, bodyFont: {family: 'Inter', size: 15} }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9', drawBorder: false }, ticks: { precision: 0, font: { family: 'Inter', size: 13, color: '#64748b' } } },
+                    x: { grid: { display: false, drawBorder: false }, ticks: { font: { family: 'Inter', size: 13, color: '#64748b' } } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

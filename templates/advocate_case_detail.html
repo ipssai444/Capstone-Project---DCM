@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case #{{ case.complaint_id }} Details - Advocate View</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Dark Blue */
+            --secondary: #3b82f6; /* Bright Blue */
+            --success: #10b981; /* Green */
+            --danger: #ef4444; /* Red */
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9; /* Off-white background */
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --info-light: #eff6ff;
+            --info-dark: #2563eb;
+            --dark-blue-card: #eef2ff; /* Very Light Indigo for Management Card */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Page Structure */
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        /* FIX: Grid layout for main content */
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr; /* Main Content (Left) 2/3, Sidebar (Right) 1/3 */
+            gap: 2.5rem; 
+            align-items: flex-start;
+            margin-top: 2rem;
+        }
+
+        .side-panel-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem; /* Space between the Workspace and Management cards */
+        }
+
+        /* Cards */
+        .case-card, .document-exchange-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 1.5rem; /* Space between card sections on the left */
+        }
+        
+        .management-card, .workspace-card {
+            background: var(--white); 
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        /* Specific card colors */
+        .management-card {
+            background: var(--dark-blue-card); 
+            border-left: 5px solid var(--secondary);
+            padding-bottom: 2rem; /* Added padding to the bottom of the form card */
+        }
+        
+        .workspace-card {
+            background: var(--white); 
+            border-left: 5px solid var(--primary);
+        }
+
+        .section-header {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 1.5rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Data Display */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .data-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .data-value {
+            color: var(--text-secondary);
+        }
+
+        .description-box {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+
+        /* Case Management Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.75rem; /* Added margin for vertical separation */
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+            margin-bottom: 1rem; /* Extra spacing for the textarea group */
+        }
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background: var(--white); 
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+        .btn-submit {
+            background: var(--success);
+            color: var(--white);
+            /* Adjusted grid placement to align perfectly */
+            grid-column: 1 / -1; 
+            justify-self: end; 
+            margin-top: 1rem;
+        }
+        .btn-legal-save {
+            background: var(--secondary);
+            color: var(--white);
+            justify-self: end;
+            margin-top: 1rem;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Document Table */
+        .document-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .document-table th, .document-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .uploader-badge { padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--white); }
+        .uploader-badge.citizen { background: var(--secondary); }
+        .uploader-badge.advocate { background: var(--primary); }
+        .doc-link { background: var(--secondary); color: var(--white); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+
+
+        /* Workspace Specific Styles */
+        .notes-area {
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            min-height: 150px;
+            resize: vertical;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .checklist-container {
+            margin-top: 1rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center; /* Centered alignment for items */
+            gap: 10px;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #f1f1f1;
+            font-size: 0.9rem;
+        }
+
+        .checklist-input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            /* Reset margin for tight vertical spacing */
+            margin: 0; 
+        }
+
+        .checklist-label {
+            flex-grow: 1;
+            color: var(--text-primary);
+        }
+        
+        .checklist-label.completed {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .btn { padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer; text-decoration: none; }
+        .btn-save-workspace { background: var(--info-dark); color: var(--white); }
+        .btn-save-workspace:hover { background: #1450a8; }
+        
+        .status-badge {
+            background-color: #6b7280; /* Fallback */
+            display: inline-block;
+            white-space: nowrap; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: var(--white); background: var(--success); }
+        .relief-card { background: var(--info-light); border: 1px solid var(--info-dark); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;}
+        .relief-card strong { color: var(--info-dark); }
+
+        /* ACTION BAR FIXES */
+        .action-bar {
+            max-width: 1200px; 
+            margin: 2rem auto; 
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .return-btn-fix {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+        }
+
+        .return-btn-fix:hover {
+            background: var(--primary-dark);
+        }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 0 1rem; }
+            .page-title { flex-direction: column; align-items: flex-start; }
+            /* Stack columns on mobile */
+            .main-content-grid { grid-template-columns: 1fr; gap: 1.5rem; } 
+            .side-panel-grid { gap: 1.5rem; }
+            .action-bar { flex-direction: column; gap: 1rem; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1 style="font-size: 1.5rem;">Case Details (Advocate View)</h1>
+            <a href="{{ url_for('advocate_dashboard') }}" class="btn btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" style="padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-title">
+            <span>Complaint ID #{{ case.complaint_id }} - {{ case.petition_title }}</span>
+            {% if case.assigned_advocate_id is not none %}
+                <span class="status-badge" style="background: var(--success);">ASSIGNED</span>
+            {% else %}
+                <span class="status-badge" style="background: var(--danger);">UNASSIGNED</span>
+            {% endif %}
+        </div>
+        
+        <div class="main-content-grid">
+            
+            <!-- LEFT COLUMN: Case Information & Documents -->
+            <div>
+                <div class="case-card">
+                    <h2 class="section-header">Client & Case Summary</h2>
+                    
+                    <!-- Relief Valuation Display -->
+                    <div class="relief-card">
+                        <h4 style="font-size: 1.1rem; color: var(--info-dark); margin-bottom: 0.5rem;"><i class="fas fa-hand-holding-usd"></i> Relief Valuation</h4>
+                        <p style="font-size: 0.95rem;">
+                            <strong>Type:</strong> {{ case.relief_type|upper }}
+                            {% if case.monetary_value is not none and case.monetary_value is defined %}
+                                | <strong>Value:</strong> ₹ {{ "{:,.2f}".format(case.monetary_value)|replace(",", "_comma_")|replace(".", "_dot_")|replace("_comma_", ",")|replace("_dot_", ".") }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <!-- END VALUATION -->
+
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">Filed By (Citizen)</span>
+                            <span class="data-value">{{ case.citizen_name }}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Date Filed</span>
+                            <span class="data-value">{{ case.date_filed.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Case Type / Category</span>
+                            <span class="data-value">{{ case.case_type | upper }} / {{ case.category }}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Court / Location</span>
+                            <span class="data-value">{{ case.court_name }} ({{ case.court_location }})</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Priority / Status</span>
+                            <span class="data-value">{{ case.priority | upper }} / {{ case.status }}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Filing Options</span>
+                            <span class="data-value">
+                                Anonymous: {{ 'Yes' if case.is_anonymous else 'No' }} | 
+                                Public Interest: {{ 'Yes' if case.public_interest else 'No' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- NEW: Legal Data Display -->
+                    <h2 class="section-header" style="margin-top: 2rem;">Legal Provisions (Confirmed)</h2>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">Applicable Act/Law</span>
+                            <span class="data-value">{{ case.applicable_act or 'TBD by Advocate' }}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Relevant Sections</span>
+                            <span class="data-value">{{ case.sections or 'TBD by Advocate' }}</span>
+                        </div>
+                    </div>
+                    <!-- END NEW LEGAL DATA -->
+
+                    <h2 class="section-header" style="margin-top: 2rem;">Case Description & Relief Sought</h2>
+                    <div class="data-item">
+                        <span class="data-label">Petition Description</span>
+                        <div class="description-box">{{ case.petition_description }}</div>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Relief Sought</span>
+                        <div class="description-box">{{ case.relief_sought }}</div>
+                    </div>
+                </div>
+
+                <!-- Document Exchange Card -->
+                <div class="document-exchange-card" style="margin-bottom: 0;">
+                    <h2 class="section-header"><i class="fas fa-folder-open"></i> Digital Case File</h2>
+                    
+                    {% if case.assigned_advocate_id == session.user_id %}
+                    <form action="{{ url_for('upload_document', complaint_id=case.complaint_id) }}" method="POST" enctype="multipart/form-data" class="form-grid" style="background:var(--light-bg); padding:1.5rem; border-radius:8px; margin-bottom: 2rem; align-items: end;">
+                        <div class="form-group">
+                            <label for="document_file" class="form-label">Upload New Document (PDF Only)</label>
+                            <input type="file" id="document_file" name="document_file" class="form-input" accept=".pdf" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description" class="form-label">Document Description</label>
+                            <input type="text" id="description" name="description" class="form-input" placeholder="e.g., 'Court Hearing Notice'" required>
+                        </div>
+                        <!-- FIX: Changed placement of button to align properly with inputs -->
+                        <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 0;">
+                            <button type="submit" class="btn btn-submit" style="justify-self: start; background: var(--secondary);">
+                                <i class="fas fa-upload"></i> Upload File
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+
+                    <table class="document-table">
+                        <thead>
+                            <tr>
+                                <th>File Name / Description</th>
+                                <th>Uploaded By</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td>{{ doc.file_name or doc.description }}</td>
+                                <td><span class="uploader-badge {{ doc.uploader_role }}">{{ doc.uploader_role|title }}</span></td>
+                                <td>{{ doc.uploaded_at.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    <a href="{{ url_for('download_document', filename=doc.file_path) }}" target="_blank" class="doc-link">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: var(--text-secondary);">No documents found for this case.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Management & Workspace -->
+            <div class="side-panel-grid">
+                
+                {% if case.assigned_advocate_id == session.user_id %}
+                
+                <!-- NEW: LEGAL PROVISIONS CONFIRMATION CARD (Data Completion) -->
+                <div class="management-card" style="border-left: 5px solid var(--danger);">
+                    <h2 class="section-header" style="margin-top: 0; color: var(--danger);"><i class="fas fa-balance-scale"></i> Legal Provisions Confirmation</h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Mandatory step before final court filing.
+                    </p>
+                    <form method="POST" action="{{ url_for('update_legal_provisions', complaint_id=case.complaint_id) }}">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="applicable_act" class="form-label">Applicable Act/Law (e.g., IPC, CPC)</label>
+                                <input type="text" id="applicable_act" name="applicable_act" class="form-input" 
+                                       value="{{ case.applicable_act or '' }}" placeholder="Indian Penal Code, 1860" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="sections" class="form-label">Relevant Sections (e.g., 420, 468, 471)</label>
+                                <input type="text" id="sections" name="sections" class="form-input" 
+                                       value="{{ case.sections or '' }}" placeholder="Sec 420, 468" required>
+                            </div>
+                            <button type="submit" class="btn-legal-save">
+                                <i class="fas fa-check"></i> Confirm Legal Basis
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <!-- END LEGAL PROVISIONS -->
+                
+                
+                <!-- PRIVATE ADVOCATE WORKSPACE -->
+                <div class="workspace-card" id="advocateWorkspace">
+                    <h2 class="section-header" style="color: var(--primary); border-bottom: 1px solid var(--border); margin-top: 0; padding-bottom: 0.5rem;">
+                        <i class="fas fa-lock"></i> Private Workspace
+                    </h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Your confidential notes and internal task list (Not visible to the Citizen).
+                    </p>
+
+                    <span class="data-label">Legal Strategy Notes</span>
+                    <textarea class="notes-area" id="privateNotes" 
+                        placeholder="Log your research, client communications, and tactical notes here."
+                        maxlength="5000"></textarea>
+                        
+                    <span class="data-label" style="margin-top: 1rem;">Preparation Checklist</span>
+                    <div class="checklist-container" id="checklistContainer">
+                        <!-- Dynamic checklist items load here -->
+                    </div>
+                    <div style="margin-top: 1rem;">
+                         <input type="text" id="newChecklistItem" class="form-input" placeholder="Add new task and press Enter">
+                    </div>
+
+                    <button class="btn btn-save-workspace" id="saveWorkspaceBtn" style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-save"></i> Save Workspace
+                    </button>
+                    <div id="lastSavedTime" style="text-align: center; font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;"></div>
+
+                </div>
+                <!-- END PRIVATE WORKSPACE -->
+
+
+                <!-- EXISTING: Case Management Form -->
+                <div class="management-card">
+                    <h2 class="section-header" style="margin-top: 0;"><i class="fas fa-edit"></i> Update Case Status & Notes</h2>
+                    <form method="POST" action="{{ url_for('update_case', complaint_id=case.complaint_id) }}">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="new_status" class="form-label">Change Case Status</label>
+                                <select id="new_status" name="new_status" class="form-select" required>
+                                    <option value="Assigned" {% if case.status == 'Assigned' %}selected{% endif %}>Assigned</option>
+                                    <option value="In Progress" {% if case.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Hearing Scheduled" {% if case.status == 'Hearing Scheduled' %}selected{% endif %}>Hearing Scheduled</option>
+                                    <option value="Awaiting Documents" {% if case.status == 'Awaiting Documents' %}selected{% endif %}>Awaiting Documents</option>
+                                    <option value="Resolved" {% if case.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                    <option value="Closed" {% if case.status == 'Closed' %}selected{% endif %}>Closed</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="next_hearing_date" class="form-label">Next Hearing Date (Optional)</label>
+                                <input type="date" id="next_hearing_date" name="next_hearing_date" class="form-input" value="{{ case.next_hearing_date.strftime('%Y-%m-%d') if case.next_hearing_date }}">
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="update_description" class="form-label">Update Notes (Visible to Citizen)</label>
+                                <textarea id="update_description" name="update_description" class="form-textarea" placeholder="e.g., 'Initial case review completed. Evidence seems strong. Will file for preliminary hearing next week.'" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-submit" style="grid-column: 1 / -1; justify-self: end;">
+                                <i class="fas fa-save"></i> Save Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="action-bar">
+            {% if case.assigned_advocate_id is none %}
+                <p style="font-weight: 600; color: var(--danger);">WARNING: This case is still UNASSIGNED.</p>
+                <form method="POST" action="{{ url_for('accept_case', complaint_id=case.complaint_id) }}">
+                    <button type="submit" class="return-btn-fix" style="background: var(--danger);">
+                        <i class="fas fa-gavel"></i> Manually Assign Case
+                    </button>
+                </form>
+            {% else %}
+                <p style="font-weight: 600; color: var(--success);">This case has been automatically assigned to you.</p>
+                <!-- FIX: Use the new return-btn-fix class for correct styling -->
+                <a href="{{ url_for('advocate_dashboard') }}" class="return-btn-fix">
+                    <i class="fas fa-briefcase"></i> Return to Active Caseload
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Global variable for API calls
+        const CASE_ID = {{ case.complaint_id }};
+        const NOTES_TEXTAREA = document.getElementById('privateNotes');
+        const CHECKLIST_CONTAINER = document.getElementById('checklistContainer');
+        const NEW_ITEM_INPUT = document.getElementById('newChecklistItem');
+        const SAVE_BTN = document.getElementById('saveWorkspaceBtn');
+        const LAST_SAVED_DISPLAY = document.getElementById('lastSavedTime');
+
+        let checklistData = [];
+        let isSaving = false;
+
+        // --- 1. Load Workspace Data ---
+        async function loadWorkspaceData() {
+            try {
+                const response = await fetch(`/api/workspace/${CASE_ID}`);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok.');
+                }
+                const data = await response.json();
+                
+                NOTES_TEXTAREA.value = data.notes || '';
+                checklistData = data.checklist || [];
+                
+                renderChecklist();
+                
+                if (data.last_saved) {
+                    LAST_SAVED_DISPLAY.textContent = `Last saved: ${formatDateTime(data.last_saved)}`;
+                } else {
+                    LAST_SAVED_DISPLAY.textContent = 'Notes have not been saved yet.';
+                }
+
+            } catch (error) {
+                console.error('Error loading workspace data:', error);
+                // In case of error, load default checklist items
+                if (checklistData.length === 0) {
+                     checklistData = getDefaultChecklist();
+                     renderChecklist();
+                }
+                LAST_SAVED_DISPLAY.textContent = 'Error loading workspace. Check console.';
+            }
+        }
+        
+        // --- 2. Save Workspace Data ---
+        async function saveWorkspaceData() {
+            if (isSaving) return;
+            isSaving = true;
+            SAVE_BTN.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Saving...';
+
+            // Ensure the checkbox states are correctly captured before saving
+            updateChecklistStateFromDOM();
+
+            const payload = {
+                notes: NOTES_TEXTAREA.value,
+                checklist: checklistData
+            };
+
+            try {
+                const response = await fetch(`/api/workspace/${CASE_ID}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    SAVE_BTN.innerHTML = '<i class="fas fa-check-circle"></i> Saved!';
+                    LAST_SAVED_DISPLAY.textContent = `Last saved: ${formatDateTime(new Date())}`;
+                } else {
+                    throw new Error(result.error || 'Unknown save error');
+                }
+            } catch (error) {
+                console.error('Failed to save workspace:', error);
+                SAVE_BTN.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Save Failed';
+            } finally {
+                isSaving = false;
+                setTimeout(() => {
+                    if (!isSaving) SAVE_BTN.innerHTML = '<i class="fas fa-save"></i> Save Workspace';
+                }, 2000);
+            }
+        }
+
+        // --- 3. Checklist Management ---
+        function getDefaultChecklist() {
+            // Default tasks for a newly assigned case
+            return [
+                { id: 1, text: "Review all uploaded client documents (PDFs)", completed: false },
+                { id: 2, text: "Draft Legal Notice to Respondent", completed: false },
+                { id: 3, text: "Calculate final court fee and brief client on costs", completed: false },
+                { id: 4, text: "File Vakalatnama with the relevant court", completed: false },
+                { id: 5, text: "Call client for initial strategy meeting", completed: false }
+            ];
+        }
+
+        function renderChecklist() {
+            CHECKLIST_CONTAINER.innerHTML = '';
+            
+            if (checklistData.length === 0) {
+                checklistData = getDefaultChecklist();
+            }
+
+            checklistData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'checklist-item';
+                itemDiv.innerHTML = `
+                    <input type="checkbox" id="check-${item.id}" data-id="${item.id}" 
+                           class="checklist-input" ${item.completed ? 'checked' : ''}>
+                    <label for="check-${item.id}" class="checklist-label ${item.completed ? 'completed' : ''}">
+                        ${item.text}
+                    </label>
+                `;
+                
+                // Add event listener to trigger re-render on state change
+                const checkbox = itemDiv.querySelector('.checklist-input');
+                checkbox.addEventListener('change', toggleChecklistItem);
+                
+                CHECKLIST_CONTAINER.appendChild(itemDiv);
+            });
+        }
+        
+        function toggleChecklistItem(event) {
+            const id = parseInt(event.target.dataset.id);
+            const isChecked = event.target.checked;
+            const index = checklistData.findIndex(item => item.id === id);
+            
+            if (index !== -1) {
+                checklistData[index].completed = isChecked;
+                renderChecklist(); // Re-render to update strike-through style
+                saveWorkspaceData(); // Auto-save on checklist change
+            }
+        }
+
+        function addNewChecklistItem(text) {
+            if (!text.trim()) return;
+
+            // Find the highest existing ID to ensure uniqueness
+            const maxId = checklistData.length > 0 ? Math.max(...checklistData.map(i => i.id)) : 0;
+            const newId = maxId + 1;
+            
+            checklistData.push({ id: newId, text: text.trim(), completed: false });
+            
+            NEW_ITEM_INPUT.value = ''; // Clear input
+            renderChecklist();
+            saveWorkspaceData(); // Auto-save new item
+        }
+        
+        // Helper to update the checklistData array just before saving.
+        function updateChecklistStateFromDOM() {
+             const checkboxes = CHECKLIST_CONTAINER.querySelectorAll('.checklist-input');
+             checkboxes.forEach(checkbox => {
+                 const id = parseInt(checkbox.dataset.id);
+                 const index = checklistData.findIndex(item => item.id === id);
+                 if (index !== -1) {
+                     checklistData[index].completed = checkbox.checked;
+                 }
+             });
+        }
+
+
+        // --- Utility Functions ---
+        function formatDateTime(dateString) {
+             if (!dateString) return 'Never';
+             const date = new Date(dateString);
+             // Simple fallback check if date parsing failed
+             if (isNaN(date)) {
+                 try {
+                     // Try parsing if MySQL returned a string format we can use
+                     const parts = dateString.split(/[- :]/);
+                     const dt = new Date(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]);
+                     return dt.toLocaleString('en-US', { timeZoneName: 'short' });
+                 } catch (e) {
+                     return dateString; // Return original string if all else fails
+                 }
+             }
+
+            return date.toLocaleString('en-US', { 
+                month: 'short', day: 'numeric', year: 'numeric', 
+                hour: '2-digit', minute: '2-digit', second: '2-digit' 
+            });
+        }
+
+        // --- Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.getElementById('advocateWorkspace')) {
+                loadWorkspaceData();
+                SAVE_BTN.addEventListener('click', saveWorkspaceData);
+
+                // Add item on Enter key press
+                NEW_ITEM_INPUT.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addNewChecklistItem(NEW_ITEM_INPUT.value);
+                    }
+                });
+                
+                // Auto-save when notes lose focus
+                NOTES_TEXTAREA.addEventListener('blur', saveWorkspaceData);
+            }
+        });
+
+    </script>
+</body>
+</html>

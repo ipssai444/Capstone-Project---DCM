@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Advocates | Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary: #0f766e; /* Dark Teal */
+            --secondary: #1e3a8a; /* Deep Navy (Admin Primary) */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .header {
+            /* Changed gradient to Dark Teal/Deep Navy */
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            /* Changed H1 color to Deep Navy */
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+        }
+        .add-btn {
+            background: var(--success);
+            color: var(--white);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .add-btn:hover { background: #0f9f77; }
+        
+        .list-section {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+        .advocate-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .advocate-table th,
+        .advocate-table td {
+            padding: 1rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .advocate-table th {
+            background: var(--light-bg);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        .advocate-table td {
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .action-link {
+            color: var(--secondary);
+            font-weight: 600;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        .action-link:hover { text-decoration: underline; }
+        .info-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .alert-success { background: #d1e7dd; color: #0f5132; border: 1px solid #a3cfb4; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 0 1rem;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .advocate-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+            <h1 class="header-title">Admin Panel</h1>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <a href="{{ url_for('admin_dashboard') }}" class="add-btn" style="background: var(--primary); margin-right: 1rem;">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin_logout') }}" class="add-btn" style="background: var(--primary);">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+
+        <div class="page-header">
+            <h1>Advocate/Officer Management ({{ advocates|length }})</h1>
+            <a href="{{ url_for('admin_add_advocate') }}" class="add-btn">
+                <i class="fas fa-user-plus"></i> Add New Officer
+            </a>
+        </div>
+
+        <div class="list-section">
+            <table class="advocate-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email / Bar Reg.</th>
+                        <th>Specialization (ACT Field)</th>
+                        <th>Location</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adv in advocates %}
+                    <tr>
+                        <td>{{ adv.id }}</td>
+                        <td>{{ adv.first_name }} {{ adv.last_name }}</td>
+                        <td>
+                            {{ adv.email }} <br>
+                            <span style="font-size: 0.8em; color: var(--text-secondary);">Reg: {{ adv.bar_registration_number }}</span>
+                        </td>
+                        <td class="info-cell" title="{{ adv.specialization }}">
+                            {{ adv.specialization }}
+                        </td>
+                        <td>{{ adv.office_city }}, {{ adv.office_state }}</td>
+                        <td>
+    <form method="POST" action="{{ url_for('admin_delete_advocate', advocate_id=adv.id) }}" 
+        style="display: inline-flex; align-items: center; gap: 10px;" 
+        onsubmit="return confirm('Are you sure you want to deactivate Advocate {{ adv.first_name }} {{ adv.last_name }}? This will unassign all their open cases.');">
+        
+        <a href="{{ url_for('admin_edit_advocate', advocate_id=adv.id) }}" class="action-link" style="color: var(--secondary);">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        
+        <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer; color: var(--danger); font-size: 0.9rem; font-weight: 600;">
+            <i class="fas fa-trash-alt"></i> Delete
+        </button>
+    </form>
+</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                            No Advocate/Officer profiles found. Please add a new one.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% endblock %}

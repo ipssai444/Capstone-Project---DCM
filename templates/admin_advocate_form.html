@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Advocate Form{% endblock %}
+
+{% block styles %}
+<style>
+        :root {
+            --primary: #0f766e; /* Dark Teal */
+            --secondary: #1e3a8a; /* Deep Navy */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --light-bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .form-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            border-left: 5px solid var(--secondary);
+        }
+        .page-header {
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+        .form-section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--border);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background: var(--light-bg); 
+            transition: all 0.2s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.1);
+            background: var(--white);
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+            min-width: 150px;
+        }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: #0c615b; }
+        .btn-secondary { background: var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--text-secondary); color: var(--white); }
+        .required { color: var(--danger); }
+        
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 0 1rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card { padding: 1.5rem; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+            <h1 style="font-size: 1.5rem;">Admin Panel</h1>
+        </div>
+        <a href="{{ url_for('admin_manage_advocates') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </header>
+
+    <div class="main-container">
+        
+        
+        <div class="page-header">
+            <h1>{% if advocate %}Edit Advocate: {{ advocate.first_name }} {{ advocate.last_name }}{% else %}Add New Advocate/Officer{% endif %}</h1>
+            <p style="color: var(--text-secondary);">Mandatory ACT fields are required for accurate assignment.</p>
+        </div>
+
+        <div class="form-card">
+            <form method="POST" action="{{ form_action }}">
+                
+                <h2 class="form-section-title"><i class="fas fa-lock"></i> Account Credentials</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address (Login ID) <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               value="{{ advocate.email if advocate else '' }}" required 
+                               placeholder="advocate@dcm.gov.in">
+                    </div>
+                    {% if not advocate %}
+                    <div class="form-group">
+                        <label for="password" class="form-label">Temporary Password <span class="required">*</span></label>
+                        <input type="password" id="password" name="password" class="form-input" 
+                               minlength="8" required placeholder="Minimum 8 characters">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">
+                            The Advocate must change this upon first login.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h2 class="form-section-title"><i class="fas fa-user"></i> Personal & Professional Details</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="first_name" class="form-label">First Name <span class="required">*</span></label>
+                        <input type="text" id="first_name" name="first_name" class="form-input" 
+                               value="{{ advocate.first_name if advocate else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name" class="form-label">Last Name <span class="required">*</span></label>
+                        <input type="text" id="last_name" name="last_name" class="form-input" 
+                               value="{{ advocate.last_name if advocate else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile" class="form-label">Mobile Number <span class="required">*</span></label>
+                        <input type="tel" id="mobile" name="mobile" class="form-input" 
+                               value="{{ advocate.mobile if advocate else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bar_registration_number" class="form-label">Bar Reg. Number <span class="required">*</span></label>
+                        <input type="text" id="bar_registration_number" name="bar_registration_number" class="form-input" 
+                               value="{{ advocate.bar_registration_number if advocate else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="enrollment_date" class="form-label">Enrollment Date <span class="required">*</span></label>
+                        <input type="date" id="enrollment_date" name="enrollment_date" class="form-input" 
+                               value="{{ advocate.enrollment_date.strftime('%Y-%m-%d') if advocate and advocate.enrollment_date else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="office_city" class="form-label">Office City <span class="required">*</span></label>
+                        <input type="text" id="office_city" name="office_city" class="form-input" 
+                               value="{{ advocate.office_city if advocate else '' }}" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="office_address" class="form-label">Office Address <span class="required">*</span></label>
+                        <textarea id="office_address" name="office_address" class="form-textarea" required>{{ advocate.office_address if advocate else '' }}</textarea>
+                    </div>
+                    <div class="form-group">
+    <label for="office_pin_code" class="form-label">Office PIN Code <span class="required">*</span></label>
+    <input type="text" id="office_pin_code" name="office_pin_code" class="form-input" 
+           value="{{ advocate.office_pin_code if advocate else '' }}" required placeholder="e.g., 600001">
+</div>
+                    <div class="form-group">
+    <label for="bar_council_state" class="form-label">State Bar Council <span class="required">*</span></label>
+    <input type="text" id="bar_council_state" name="bar_council_state" class="form-input" 
+           value="{{ advocate.bar_council_state if advocate else '' }}" required placeholder="e.g., Bar Council of Tamil Nadu">
+</div>
+                </div>
+
+                <h2 class="form-section-title"><i class="fas fa-robot"></i> ACT Algorithm Configuration</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="specialization" class="form-label">Areas of Specialization <span class="required">*</span></label>
+                        <textarea id="specialization" name="specialization" class="form-textarea" required 
+                                  placeholder="e.g., Civil Law, Criminal Defense, Property Disputes, Family Law (This is the critical ACT matching field)">{{ advocate.specialization if advocate else '' }}</textarea>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">
+                            Enter key phrases separated by commas. ACT uses this to match complaint categories.
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label for="years_of_practice" class="form-label">Years of Practice <span class="required">*</span></label>
+                        <input type="number" id="years_of_practice" name="years_of_practice" class="form-input" 
+                               value="{{ advocate.years_of_practice if advocate else 0 }}" required min="0" placeholder="e.g., 5">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">
+                            (Seniority Multiplier: 1.5x for 5+ years)
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label for="pecuniary_limit" class="form-label">Pecuniary Limit (₹) <span class="required">*</span></label>
+                        <input type="number" id="pecuniary_limit" name="pecuniary_limit" class="form-input" 
+                               value="{{ advocate.pecuniary_limit if advocate else 500000 }}" required min="100000" placeholder="e.g., 5000000">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">
+                            (e.g., 5,00,000 for junior; 50,00,000 for senior)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-group full-width" style="margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="justify-self: end;">
+                        <i class="fas fa-save"></i> 
+                        {% if advocate %}Save Changes{% else %}Add Advocate{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+{% endblock %}
