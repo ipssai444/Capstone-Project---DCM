@@ -1,5 +1,4 @@
+.env
+secure_uploads/
 uploads/
 *.pdf
-.env
-__pycache__/
-*.pyc
